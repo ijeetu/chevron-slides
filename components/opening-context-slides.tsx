@@ -85,8 +85,10 @@ export function RevisedLongGameSlide({ onOpenVideo }: ContextProps) {
   return <ContextFrame labelledBy={titleId}>
     {enlarging ? <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center bg-[#07101a]/85">
       <div className="flex aspect-video w-[min(88vw,150vh)] animate-[longGameEnlarge_1.5s_ease-out_forwards] flex-col items-center justify-center rounded-[24px] border border-[#9beaff]/40 bg-[radial-gradient(ellipse_at_center,rgba(42,83,108,.55),#07121e_75%)]">
-        <span className="flex h-20 w-20 items-center justify-center rounded-full border border-[#9beaff]/60 bg-[#9beaff]/[.08] text-[#9beaff]"><Play size={32} fill="currentColor" strokeWidth={1.2} className="ml-1" /></span>
-        <span className="mt-6 font-display text-[clamp(2.4rem,6vw,5.5rem)] font-semibold tracking-[-.03em]">Let&apos;s go back.</span>
+        {/* 11.27.26: "The Long Game" comes back on screen as Colin says "Let's go back." */}
+        <span className="text-[0.72rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">Beneath the Noise / 02</span>
+        <span className="mt-4 font-display text-[clamp(3rem,8vw,7rem)] font-semibold leading-none tracking-[-.04em]">The Long Game</span>
+        <span className="mt-6 flex items-center gap-3 font-display text-[clamp(1.2rem,2.4vw,2rem)] text-[#cfe3ec]"><span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#9beaff]/60 bg-[#9beaff]/[.08] text-[#9beaff]"><Play size={18} fill="currentColor" strokeWidth={1.2} className="ml-0.5" /></span>Let&apos;s go back.</span>
       </div>
       <style>{`@keyframes longGameEnlarge { from { transform: scale(.55); opacity: .6 } to { transform: scale(1); opacity: 1 } }`}</style>
     </div> : null}

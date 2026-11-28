@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import Image from "next/image";
 import { ArrowRight, Cable, ChevronRight, Cpu, Leaf, Orbit, Pause, Play, RadioTower, RotateCcw, SkipForward } from "lucide-react";
 import styles from "./opening-landscape-slides.module.css";
-import { useVoiceoverPosition } from "@/components/voiceover-cues";
+import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
 
 type MediaProps = { onOpenVideo?: (url: string) => void };
 
@@ -150,52 +149,186 @@ export function NetworkPowerSlide({ onOpenVideo }: MediaProps = {}) {
       <button type="button" onClick={open} className="mt-10 inline-flex items-center gap-2 rounded-full border border-[#9beaff]/40 px-5 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#9beaff] hover:bg-[#9beaff]/10"><Play size={14} aria-hidden="true" />Play the documentary</button>
     </section>;
   }
-  return <section className="presentation-scroll flex h-full w-full flex-col items-center overflow-y-auto px-6 pb-24 pt-16 text-[#f4f2ec]" aria-labelledby="network-power-title">
-    <div className="my-auto flex w-full flex-col items-center">
-    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">Beneath the Noise // 03</p>
-    <h1 id="network-power-title" className="mt-3 text-center font-display text-[clamp(2rem,4.6vw,4.2rem)] font-semibold leading-none tracking-[-0.04em]">The Power of Networks</h1>
-    <div className="relative mt-10 grid w-full max-w-4xl grid-cols-2 items-center gap-3 sm:grid-cols-3 sm:gap-4">
-      {NETWORK_NODES.slice(0, 3).map(node => <span key={node} className="rounded-xl border border-[#9beaff]/25 bg-[#9beaff]/[0.06] px-3 py-4 text-center text-[11px] font-semibold tracking-[0.14em] text-[#dbe6ec] sm:text-sm">{node}</span>)}
-      <div className="col-span-2 my-2 flex flex-col items-center justify-center rounded-2xl border border-[#9beaff]/50 bg-[radial-gradient(ellipse_at_center,rgba(42,83,108,.55),rgba(11,26,39,.9))] py-6 sm:col-span-3 sm:my-4 sm:py-8">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#9beaff]">Connected</span>
-        <strong className="mt-1 font-display text-[clamp(1.8rem,4vw,3.2rem)] tracking-[-0.03em]">CAPITAL</strong>
-      </div>
-      {NETWORK_NODES.slice(3).map(node => <span key={node} className="rounded-xl border border-[#9beaff]/25 bg-[#9beaff]/[0.06] px-3 py-4 text-center text-[11px] font-semibold tracking-[0.14em] text-[#dbe6ec] sm:text-sm">{node}</span>)}
+  return <NetworkStage onReplay={open} />;
+}
+
+/*
+ * 11.27.26 ("This slide is also not working"): one network diagram that George and Colin build
+ * as they speak, instead of word chains laid over a dimmed copy of the slide. Times are word
+ * starts in s12b (George), c12b (Colin) and s12c (George).
+ */
+const S12B = "/voices/george-2611/s12b.mp3";
+const C12B = "/voices/colin-2611/c12b.mp3";
+const S12C = "/voices/george-2611/s12c.mp3";
+const NODE_AT = [11.08, 12.8, 13.86, 14.88, 15.6, 16.54] as const;
+const CITIZEN_VERBS = [
+  { at: 12.9, text: "Organize" },
+  { at: 14.62, text: "Understand" },
+  { at: 15.36, text: "Create change" },
+  { at: 16.64, text: "Pursue lawful reform" },
+] as const;
+const CAPTIONS: Record<string, readonly { at: number; text: string }[]> = {
+  [S12B]: [
+    { at: 0, text: "Whatever conclusion you draw about Soros himself—the larger lesson matters." },
+    { at: 6.0, text: "Networks compound power." },
+    { at: 8.3, text: "Capital alone is powerful." },
+    { at: 10.08, text: "But connect it to—" },
+    { at: 18.0, text: "It becomes something much larger." },
+    { at: 20.28, text: "Durable. Distributed." },
+    { at: 22.56, text: "Capable of influencing decisions long after any single election—or individual—is gone." },
+  ],
+  [C12B]: [
+    { at: 0, text: "And this is where the balance of power can change." },
+    { at: 3.4, text: "Historically, building influence at this scale took decades." },
+    { at: 7.9, text: "But what happens when technology compresses that timeline?" },
+    { at: 11.3, text: "What happens when citizens can—" },
+    { at: 18.28, text: "—faster than traditional institutions were designed to operate?" },
+  ],
+  [S12C]: [
+    { at: 0, text: "Then the advantage of established networks could begin to weaken." },
+    { at: 3.82, text: "Because citizens gain infrastructure of their own." },
+  ],
+};
+
+const HUB = { x: 500, y: 250 };
+const NODE_POS = NETWORK_NODES.map((_, i) => {
+  const a = (-90 + i * 60) * (Math.PI / 180);
+  return { x: HUB.x + 300 * Math.cos(a), y: HUB.y + 168 * Math.sin(a) };
+});
+// The citizens' network: many small points spread across the field, linked to their neighbours.
+const CITIZENS = Array.from({ length: 34 }, (_, i) => {
+  const a = i * 2.39996; // golden angle
+  const r = 0.45 + 0.55 * Math.sqrt((i + 0.5) / 34);
+  return { x: HUB.x + 470 * r * Math.cos(a), y: HUB.y + 230 * r * Math.sin(a) };
+});
+const CITIZEN_LINKS = CITIZENS.flatMap((c, i) =>
+  CITIZENS.map((d, j) => ({ i, j, d: Math.hypot(c.x - d.x, (c.y - d.y) * 1.8) }))
+    .filter(({ i: a, j, d }) => a < j && d < 150 && j !== i)
+    .map(({ j }) => [i, j] as const),
+).flat();
+
+function NetworkStage({ onReplay }: { onReplay: () => void }) {
+  const position = useVoiceoverPosition();
+  const src = position?.src;
+  const t = position?.time ?? Number.POSITIVE_INFINITY;
+  // Phase: 0 George builds the network, 1 Colin's question, 2 George's answer, 3 finished / no voiceover.
+  const phase = src === S12B && Number.isFinite(t) ? 0 : src === C12B && Number.isFinite(t) ? 1 : src === S12C && Number.isFinite(t) ? 2 : 3;
+  const nodesLit = phase === 0 ? NODE_AT.filter(at => t >= at).length : 6;
+  const linked = phase !== 0 || t >= 18.0;
+  const pulse = phase === 0 && t >= 20.28;
+  const capitalLit = phase !== 0 || t >= 8.3;
+  const citizensIn = phase === 1 ? Math.min(1, Math.max(0, (t - 11.3) / 6)) : phase >= 2 ? 1 : 0;
+  const establishmentDim = phase === 3 || (phase === 2 && t >= 3.82) ? 0.32 : phase === 2 ? 0.55 : phase === 1 ? 0.75 : 1;
+  const lines = phase === 3 ? null : CAPTIONS[src ?? ""] ?? null;
+  const caption = lines ? lines.reduce((found, l) => (t >= l.at ? l.text : found), lines[0].text) : phase === 3 ? "Citizens gain infrastructure of their own." : "";
+  const verbs = phase === 1 ? CITIZEN_VERBS.filter(v => t >= v.at) : phase >= 2 ? CITIZEN_VERBS : [];
+  const finalCitizens = phase === 3 || (phase === 2 && t >= 3.82);
+  return <section className="flex h-full w-full flex-col items-center justify-center overflow-hidden px-4 pb-20 pt-10 text-[#f4f2ec] sm:px-8" aria-labelledby="network-power-title">
+    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">Beneath the Noise // 03</p>
+    <h1 id="network-power-title" className="mt-2 text-center font-display text-[clamp(1.6rem,3.4vw,3rem)] font-semibold leading-none tracking-[-0.04em]">The Power of Networks</h1>
+    <svg viewBox="0 0 1000 500" className="mt-4 w-full max-w-5xl flex-1 overflow-visible" style={{ maxHeight: "58vh" }} role="img" aria-label="Capital connected to institutions, media, law, politics, research and organized action; then a citizens' network forming around it">
+      <defs>
+        <radialGradient id="netHub" cx="50%" cy="40%" r="60%"><stop offset="0" stopColor="#2a536c" /><stop offset="1" stopColor="#0b1a27" /></radialGradient>
+      </defs>
+      {/* Citizens' network */}
+      <g style={{ opacity: citizensIn, transition: "opacity .6s" }}>
+        {Array.from({ length: CITIZEN_LINKS.length / 2 }, (_, k) => {
+          const a = CITIZENS[CITIZEN_LINKS[2 * k]], b = CITIZENS[CITIZEN_LINKS[2 * k + 1]];
+          return <line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#f2c14e" strokeOpacity={finalCitizens ? 0.55 : 0.3} strokeWidth="1.2" style={{ transition: "stroke-opacity .6s" }} />;
+        })}
+        {CITIZENS.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={finalCitizens ? 6 : 4.5} fill="#f2c14e" style={{ opacity: i / CITIZENS.length <= citizensIn ? 1 : 0, transition: "opacity .4s, r .6s" }} />)}
+      </g>
+      {/* Established network */}
+      <g style={{ opacity: establishmentDim, transition: "opacity .8s" }}>
+        {linked ? NODE_POS.map((p, i) => { const q = NODE_POS[(i + 1) % 6]; return <line key={`r${i}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#9beaff" strokeOpacity=".35" strokeWidth="1.5" strokeDasharray="4 6" />; }) : null}
+        {NODE_POS.map((p, i) => <line key={`s${i}`} x1={HUB.x} y1={HUB.y} x2={p.x} y2={p.y} stroke="#01c7f3" strokeWidth={pulse ? 3 : 2} strokeOpacity={i < nodesLit ? 0.8 : 0} style={{ transition: "stroke-opacity .5s, stroke-width .5s" }} />)}
+        {NODE_POS.map((p, i) => <g key={NETWORK_NODES[i]} style={{ opacity: i < nodesLit ? 1 : 0, transition: "opacity .5s" }}>
+          <rect x={p.x - (NETWORK_NODES[i].length * 7.6 + 30)} y={p.y - 24} width={NETWORK_NODES[i].length * 15.2 + 60} height="48" rx="12" fill="#0e2232" stroke="#9beaff" strokeOpacity=".55" />
+          <text x={p.x} y={p.y + 6} textAnchor="middle" fill="#e8f6fb" fontSize="17" fontWeight="600" letterSpacing="2.4">{NETWORK_NODES[i]}</text>
+        </g>)}
+        <circle cx={HUB.x} cy={HUB.y} r={pulse ? 84 : 76} fill="url(#netHub)" stroke="#9beaff" strokeOpacity={capitalLit ? 0.9 : 0.35} strokeWidth="2" style={{ transition: "r .6s, stroke-opacity .6s" }} />
+        {pulse ? <circle cx={HUB.x} cy={HUB.y} r="84" fill="none" stroke="#01c7f3" strokeWidth="2" className="network-pulse" /> : null}
+        <text x={HUB.x} y={HUB.y - 14} textAnchor="middle" fill="#9beaff" fontSize="12" fontWeight="600" letterSpacing="3.5">{nodesLit ? "CONNECTED" : "ALONE"}</text>
+        <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f4f2ec" fontSize="34" fontWeight="700" letterSpacing="1">CAPITAL</text>
+      </g>
+    </svg>
+    <div className="flex min-h-[2.6rem] flex-wrap items-center justify-center gap-2">
+      {verbs.map(v => <span key={v.text} className="rounded-full border border-[#f2c14e]/60 bg-[#f2c14e]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f6d78a] sm:text-sm">{v.text}</span>)}
     </div>
-    <p className="mt-8 font-display text-[clamp(1.2rem,2.4vw,2rem)] tracking-[-0.02em] text-[#9beaff]">Networks compound power.</p>
-    <button type="button" onClick={open} className="mt-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9bb8ca] hover:text-[#9beaff]"><Play size={12} aria-hidden="true" />Replay the documentary</button>
-    </div>
+    <p key={caption} className="mt-2 max-w-4xl animate-[netCaption_.5s_ease-out] text-center font-display text-[clamp(1.15rem,2.3vw,2rem)] leading-snug tracking-[-0.02em] text-[#f4f2ec]">{caption}</p>
+    {phase === 3 ? <button type="button" onClick={onReplay} className="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9bb8ca] hover:text-[#9beaff]"><Play size={12} aria-hidden="true" />Replay the documentary</button> : null}
+    <style>{`@keyframes netCaption { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+      .network-pulse { transform-origin: 500px 250px; animation: netPulse 1.6s ease-out infinite }
+      @keyframes netPulse { from { opacity: .7; transform: scale(1) } to { opacity: 0; transform: scale(2.2) } }
+      @media (prefers-reduced-motion: reduce) { .network-pulse { animation: none } }`}</style>
   </section>;
 }
 
-const GLOBAL_SCENES = ["Widening the lens", "Competing incentives", "Everyday consequences", "Four interpretations", "Everything connects"] as const;
-const GLOBAL_FORCES = ["Energy", "Capital", "War", "Trade", "Technology", "Religion", "Geopolitics"] as const;
-const HOUSEHOLD_EFFECTS = ["Fuel", "Food", "Housing", "Interest rates", "Jobs", "Savings", "Supply chains"] as const;
-const INTERPRETATIONS = ["Iranian economic warfare", "Transnational capital", "American energy strategy", "Religious prophecy & geopolitics"] as const;
+
+/*
+ * 11.27.26 ("Slide Format Sucks"): rebuilt around Colin's single-take c13. The lens widens from
+ * domestic politics to global forces, the four explanations appear as he names them, and the
+ * Andrei Jikh video opens on "Let's watch." Times are word starts in c13.
+ */
+const C13 = "/voices/colin-2611/c13.mp3";
+const GLOBAL_VIDEO_URL = "https://www.youtube.com/embed/6CN5UBeEwrU?autoplay=1";
+const EXPLANATIONS = [
+  { at: 11.36, title: "Iranian economic warfare" },
+  { at: 13.64, title: "Transnational capital" },
+  { at: 15.3, title: "American energy strategy" },
+  { at: 17.12, title: "Religious prophecy & geopolitics", sub: "A geopolitical interpretation shaped by religious prophecy" },
+] as const;
 
 export function GlobalIncentivesMapSlide({ onOpenVideo }: MediaProps = {}) {
-  const build = useVisualBuild(GLOBAL_SCENES, 7000);
-  return <SlideFrame title="GLOBAL INCENTIVES" eyebrow="BENEATH THE NOISE // 04" build={build}>
-    <div className={styles.globalComposition}>
-      <div className={styles.globalMap} aria-label="Conceptual map of global incentives and household consequences">
-        <p className={styles.eyebrow}>DIFFERENT ACTORS. DIFFERENT MOTIVES.</p>
-        <div className={styles.forceRow} data-visible={build.stage >= 1} aria-hidden={build.stage < 1}>{GLOBAL_FORCES.map(force => <span key={force}>{force}</span>)}</div>
-        <div className={styles.mapConnector} data-visible={build.stage >= 1} aria-hidden="true"><i /><i /><i /></div>
-        <div className={styles.incentivesCenter}>COMPETING INCENTIVES</div>
-        <div className={styles.mapConnector} data-visible={build.stage >= 2} aria-hidden="true"><i /><i /><i /></div>
-        <div className={styles.householdRow} data-visible={build.stage >= 2} aria-hidden={build.stage < 2}>{HOUSEHOLD_EFFECTS.map(effect => <span key={effect}>{effect}</span>)}</div>
-        <p className={styles.mapCaption} data-visible={build.stage >= 2} aria-hidden={build.stage < 2}>ORDINARY PEOPLE ABSORB THE CONSEQUENCES</p>
+  const position = useVoiceoverPosition();
+  const [watched, setWatched] = useState(false);
+  const open = () => {
+    setWatched(true);
+    if (onOpenVideo) onOpenVideo(GLOBAL_VIDEO_URL); else window.open(GLOBAL_VIDEO_URL, "_blank", "noopener,noreferrer");
+  };
+  useVoiceoverEnded(C13, () => { if (!watched) open(); });
+  const speaking = position?.src === C13 && Number.isFinite(position.time);
+  const t = speaking ? position!.time : Number.POSITIVE_INFINITY;
+  const global = t >= 2.44;
+  const explaining = t >= 6.84;
+  const shown = EXPLANATIONS.filter(e => t >= e.at).length;
+  const letsWatch = t >= 21.2;
+  return <section className="flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-10 text-[#f4f2ec] sm:px-10" aria-labelledby="global-incentives-title">
+    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">Beneath the Noise // 04</p>
+    <h1 id="global-incentives-title" className="mt-2 text-center font-display text-[clamp(1.8rem,4vw,3.6rem)] font-semibold leading-none tracking-[-0.04em]">Global Incentives</h1>
+    <div className={`mt-6 grid w-full max-w-6xl flex-1 items-center gap-8 transition-all duration-700 ${explaining ? "md:grid-cols-[0.8fr_1.2fr]" : "md:grid-cols-1"}`} style={{ maxHeight: "62vh" }}>
+      {/* The lens widens: domestic politics → global forces */}
+      <div className={`relative mx-auto aspect-square w-full transition-all duration-700 ${explaining ? "max-w-[18rem] md:max-w-[22rem]" : "max-w-[24rem] md:max-w-[30rem]"}`} aria-hidden="true">
+        <svg viewBox="0 0 400 400" className="h-full w-full overflow-visible">
+          <g style={{ opacity: global ? 1 : 0, transform: global ? "scale(1)" : "scale(.4)", transformOrigin: "200px 200px", transition: "opacity .9s, transform 1.2s cubic-bezier(.2,.7,.2,1)" }}>
+            <circle cx="200" cy="200" r="190" fill="rgba(1,199,243,.05)" stroke="#9beaff" strokeOpacity=".5" strokeWidth="1.5" />
+            {[-120, -60, 0, 60, 120].map(y => <ellipse key={y} cx="200" cy={200 + y} rx={Math.sqrt(190 * 190 - y * y)} ry={Math.sqrt(190 * 190 - y * y) * 0.16} fill="none" stroke="#9beaff" strokeOpacity=".18" />)}
+            {[0.2, 0.55, 0.85].map(k => <ellipse key={k} cx="200" cy="200" rx={190 * k} ry="190" fill="none" stroke="#9beaff" strokeOpacity=".18" />)}
+            <text x="200" y="38" textAnchor="middle" fill="#9beaff" fontSize="13" fontWeight="600" letterSpacing="4">GLOBAL FORCES</text>
+          </g>
+          <circle cx="200" cy="200" r="62" fill="#0e2232" stroke="#f2c14e" strokeOpacity=".8" strokeWidth="1.5" />
+          <text x="200" y="196" textAnchor="middle" fill="#f6d78a" fontSize="12" fontWeight="600" letterSpacing="2.5">DOMESTIC</text>
+          <text x="200" y="214" textAnchor="middle" fill="#f6d78a" fontSize="12" fontWeight="600" letterSpacing="2.5">POLITICS</text>
+        </svg>
       </div>
-      <div className={styles.interpretations} data-visible={build.stage >= 3} aria-hidden={build.stage < 3}>
-        <p className={styles.eyebrow}>FOUR COMPETING EXPLANATIONS · ANDREI JIKH</p>
-        <div>{INTERPRETATIONS.map((theory, index) => <p key={theory}><span>0{index + 1}</span>{theory}</p>)}</div>
+      {/* Four competing explanations */}
+      <div className={`transition-opacity duration-700 ${explaining ? "opacity-100" : "pointer-events-none hidden opacity-0"}`}>
+        <p className="text-center text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-[#9beaff] md:text-left sm:text-xs">Four competing explanations · Andrei Jikh</p>
+        <ol className="mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
+          {EXPLANATIONS.map((e, i) => <li key={e.title} className={`rounded-2xl border border-[#9beaff]/25 bg-[#9beaff]/[0.05] px-5 py-4 transition-all duration-500 ${i < shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+            <span className="font-mono text-xs tracking-[0.14em] text-[#68a9c3]">0{i + 1}</span>
+            <p className="mt-1 font-display text-[clamp(1.1rem,1.9vw,1.6rem)] font-semibold leading-tight tracking-[-0.02em]">{e.title}</p>
+          </li>)}
+        </ol>
+        <div className={`mt-5 flex justify-center transition-opacity duration-500 md:justify-start ${letsWatch || !speaking ? "opacity-100" : "opacity-0"}`}>
+          <button type="button" onClick={open} className={`inline-flex items-center gap-2 rounded-full border border-[#9beaff]/50 bg-[#9beaff]/10 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#9beaff] hover:bg-[#9beaff]/20 ${letsWatch && speaking ? "animate-pulse" : ""}`}><Play size={14} aria-hidden="true" />{watched ? "Watch again" : "Let's watch"}</button>
+        </div>
       </div>
-      <footer className={styles.globalFooter}>
-        <p className="font-display">{build.stage >= 4 ? "A map of competing incentives—and the consequences when they converge." : "Everything connects."}</p>
-        <div className={styles.globalVideo}><Image src="/beneath-noise-global-incentives.jpg" alt="Global Incentives documentary thumbnail" width={112} height={63} /><MediaButton url="https://www.youtube.com/embed/6CN5UBeEwrU?autoplay=1" onOpenVideo={onOpenVideo} onPlay={build.pause}>Watch Global Incentives</MediaButton></div>
-      </footer>
     </div>
-  </SlideFrame>;
+    <p className={`mt-4 min-h-[2.4rem] max-w-3xl text-center font-display text-[clamp(1.1rem,2.1vw,1.8rem)] tracking-[-0.02em] text-[#dbe6ec] transition-opacity duration-500 ${speaking && !explaining ? "opacity-100" : "opacity-0"}`}>
+      {global ? "Beyond domestic politics, the forces become global." : "Political networks are one layer."}
+    </p>
+  </section>;
 }
 
 const PILLARS = [

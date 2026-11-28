@@ -1,7 +1,7 @@
 import type { ViralFusionSlideId } from "./viral-fusion-deck";
 
 /**
- * Spoken script (revised through VF_Pres_11.22.26) for slides 3–22 of "VF_Pres_11.08.26.docx" (From Promises to Action),
+ * Spoken script (revised through VF_Pres_11.27.26) for slides 3–22 of "VF_Pres_11.08.26.docx" (From Promises to Action),
  * with the 11.9.26 revision of Colin's introduction.
  *
  * Each slide lists its spoken segments in order. A segment with `src` has audio and
@@ -48,13 +48,17 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
   ],
   "long-game": [
     colin("c10a", "Go back far enough— and many technologies now shaping national power were once considered unrealistic. Artificial intelligence at scale. Reusable rockets. Autonomous systems. Private space infrastructure. Entire industries rebuilt around technology. Some of the people leading these developments spent decades pursuing ideas others doubted could succeed. So to understand their influence today— we need to understand what it took to get here. Let's go back."),
-    { ...g("s10a", "Critics dismissed their vision. Technology failed. Capital disappeared. Timelines slipped. But they stayed in the arena. They built. Failed. Raised capital. Lost capital. Rebuilt. And tried again. Over time, ideas once considered impossible became valuable capabilities. Those capabilities entered— Industry. Defense. Government. Capital markets. And national infrastructure. Persistence became capability. Capability became scale. And scale became influence."), afterVideo: true },
+    // 11.27.26: "The Technology failed." (re-voiced).
+    { ...g("s10a", "Critics dismissed their vision. The Technology failed. Capital disappeared. Timelines slipped. But they stayed in the arena. They built. Failed. Raised capital. Lost capital. Rebuilt. And tried again. Over time, ideas once considered impossible became valuable capabilities. Those capabilities entered— Industry. Defense. Government. Capital markets. And national infrastructure. Persistence became capability. Capability became scale. And scale became influence."), afterVideo: true },
     // 11.20.26: George closes the slide after a pause (Colin's line struck).
     g("s10b", "And that is the long game."),
   ],
   "technological-power": [
     colin("c11a", "Don't get lost in the personalities. Look at what they represent. Technology is becoming one of the defining sources of economic— military— and geopolitical power. Across their different ambitions, one pattern emerges: An effort to build technologies with the potential to shape the next century. Artificial intelligence. Robotics. Advanced manufacturing. Energy. Digital infrastructure. Then accelerate their development. Remove barriers. Mobilize capital. Expand domestic capability. And increasingly— bring government and industry together to move faster. This is more than technological progress. It is a strategy for national power."),
-    colin("c11b", "And that leads to a harder question. If the technology exists— the capital exists— the talent exists— and powerful institutions recognize the need for change— why is changing the system itself still so difficult? Because technology is only one layer of power. Behind public policy sits another architecture. Donors. Foundations. Advocacy organizations. Political networks. Media. Legal institutions. Private capital. And competing centers of influence. Technology may determine what is possible. But networks can determine what becomes funded, permitted, adopted, and institutionalized. Which brings us to another form of power. The network."),
+    // 11.27.26: George now speaks the middle ("Because technology is only one layer…"); Colin opens and closes.
+    colin("c11b1", "And that leads to a harder question. If the technology exists— the capital exists— the talent exists— and powerful institutions recognize the need for change— why is changing the system itself still so difficult?"),
+    g("s11c", "Because technology is only one layer of power. Behind public policy sits another architecture. Donors. Foundations. Advocacy organizations. Political networks. Media. Legal institutions. Private capital. And competing centers of influence. Technology may determine what is possible. But networks can determine what becomes funded, permitted, adopted, and institutionalized."),
+    colin("c11c", "Which brings us to another form of power. The network."),
   ],
   networks: [
     // 11.17.26 (rev 2): the title shows, then the Power of Networks video plays — no lead-in narration.

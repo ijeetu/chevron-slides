@@ -24,7 +24,6 @@ import {
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import {
   BENEATH_NOISE_POWER_VIDEO_URL,
-  BeneathNoiseRecapSlide,
   GlobalIncentivesSlide,
   FinalBeneathNoiseSlide,
 } from "@/components/beneath-noise-slides";
@@ -39,7 +38,7 @@ import { RevisedCivicConnectivitySlide, RevisedStrategicAllianceSlide, RevisedBl
 import { LONG_GAME_VIDEO_URL, RevisedLongGameSlide, RevisedTechnologicalPowerSlide } from "@/components/opening-context-slides";
 import { CivicOsDiagramSlide } from "@/components/civic-os-diagram-slide";
 import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
-import { ColinIntroSlide, ExecutingVisionSlide, LongGameCues, NetworkCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, StrategicAllianceCues, TechnologicalPowerCues, WeBuildItCue } from "@/components/script-2611-slides";
+import { ColinIntroSlide, ExecutingVisionSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues, WeBuildItCue, WhatWeLearnedSlide } from "@/components/script-2611-slides";
 import { namedHashMatchesSlide, pageFromHash, slideIndex, standaloneSlideDestination, viralFusionDeck } from "@/lib/viral-fusion-deck";
 
 type Deck = {
@@ -991,7 +990,8 @@ function CompetitionSequenceSlide({ onOpenVideo }: { onOpenVideo: (url: string) 
   const position = useVoiceoverPosition();
   const time = position?.src === COMPETITION_TRACK ? position.time : 0;
   const started = time > 0.02;
-  if (started && time >= PIE_EXIT) return <TechnocratsSlide />;
+  // 11.27.26: a speaker-style visualizer around the center while George speaks.
+  if (started && time >= PIE_EXIT) return <TechnocratsSlide speakerTrack={COMPETITION_TRACK} />;
   return (
     <section className="relative flex h-full items-center justify-center overflow-hidden px-6 text-center">
       {started ? (
@@ -1014,13 +1014,55 @@ function CompetitionSequenceSlide({ onOpenVideo }: { onOpenVideo: (url: string) 
   );
 }
 
+/**
+ * A ring of bars around the center that moves like a speaker while the slide voiceover plays
+ * `track`. Driven by the playback position (not Web Audio), so the voiceover is never rerouted.
+ */
+function SpeakerRing({ track }: { track: string }) {
+  const bars = 56;
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const levels = new Array(bars).fill(0);
+    const tick = () => {
+      const audio = document.querySelector<HTMLAudioElement>("audio[data-slide-voiceover]");
+      const src = audio ? decodeURI(new URL(audio.currentSrc || audio.src, window.location.href).pathname) : "";
+      const speaking = !!audio && src === track && !audio.paused && !audio.ended;
+      const t = audio?.currentTime ?? 0;
+      // Syllable-rate envelope with per-bar variation.
+      const envelope = speaking ? 0.35 + 0.65 * Math.abs(Math.sin(t * 7.3) * Math.sin(t * 2.1 + 0.6)) : 0;
+      ref.current?.querySelectorAll("line").forEach((line, i) => {
+        const target = envelope * (0.35 + 0.65 * Math.abs(Math.sin(t * (5 + (i % 7)) + i * 1.7)));
+        levels[i] += (target - levels[i]) * 0.25;
+        const a = (i / bars) * 2 * Math.PI;
+        const r1 = 104, r2 = r1 + 6 + levels[i] * 30;
+        line.setAttribute("x1", String(130 + r1 * Math.cos(a)));
+        line.setAttribute("y1", String(130 + r1 * Math.sin(a)));
+        line.setAttribute("x2", String(130 + r2 * Math.cos(a)));
+        line.setAttribute("y2", String(130 + r2 * Math.sin(a)));
+        line.setAttribute("opacity", String(0.25 + levels[i] * 0.75));
+      });
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [track]);
+  return (
+    <svg ref={ref} aria-hidden="true" viewBox="0 0 260 260" className="pointer-events-none absolute left-1/2 top-1/2 h-[175%] w-[175%] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden">
+      {Array.from({ length: bars }, (_, i) => <line key={i} stroke="#01c7f3" strokeWidth="3" strokeLinecap="round" />)}
+    </svg>
+  );
+}
+
 function TechnocratsSlide({
   figures = technocratFigures,
   frameworkSequence = false,
   elonFocusSequence = false,
   voiceoverSrc,
   voiceoverDelayMs = 0,
+  speakerTrack,
 }: {
+  speakerTrack?: string;
   figures?: TechnocratFigure[];
   frameworkSequence?: boolean;
   elonFocusSequence?: boolean;
@@ -1063,6 +1105,7 @@ function TechnocratsSlide({
       <div className={`mx-auto flex h-full w-full max-w-7xl items-center justify-center text-center ${frameworkSequence ? "technocrat-framework-container" : ""}`}>
         <div data-mobile-mandate={mobileMandateVisible} className={`relative flex h-full max-h-[43rem] w-full max-w-[72rem] flex-col items-center justify-center gap-4 lg:block ${frameworkSequence ? "technocrat-framework-stage" : ""}`}>
           <div className={`relative z-30 flex h-32 w-32 shrink-0 items-center justify-center rounded-full border border-[#9beaff]/70 bg-[radial-gradient(circle_at_34%_24%,rgba(255,255,255,0.2),transparent_32%),linear-gradient(145deg,rgba(1,199,243,0.24),rgba(15,29,42,0.95))] shadow-[0_0_0_10px_rgba(1,199,243,0.055),0_22px_70px_rgba(1,199,243,0.18)] sm:h-40 sm:w-40 lg:absolute lg:left-1/2 lg:top-1/2 lg:h-44 lg:w-44 lg:-translate-x-1/2 lg:-translate-y-1/2 ${frameworkSequence ? "technocrat-framework-center" : elonFocusSequence ? "technocrat-focus-center" : ""}`}>
+            {speakerTrack ? <SpeakerRing track={speakerTrack} /> : null}
             <div className="absolute inset-[-1.35rem] rounded-full border border-[#01c7f3]/18" />
             <div className="absolute inset-[-2.8rem] rounded-full border border-[#8fa8bd]/10" />
             <span className="relative inline-flex min-h-[1.35em] min-w-[9.7rem] items-center justify-center px-3 text-center font-display text-[1.05rem] font-semibold uppercase tracking-[0.14em] text-[#e8fbff] sm:text-[1.22rem] lg:text-[1.32rem]">
@@ -3057,13 +3100,13 @@ export function LibraryPage() {
       case "tulsi-intro": return <TulsiIntroVideoSlide />;
       case "colin-intro": return <ColinIntroSlide />;
       case "agenda": return <AgendaPage />;
-      case "problems": return <ProblemsFocusSlide onOpenVideo={openVideo} />;
+      case "problems": return <><ProblemsFocusSlide onOpenVideo={openVideo} /><ProblemsWordCues /></>;
       case "competition": return <CompetitionSequenceSlide onOpenVideo={openVideo} />;
       case "long-game": return <><RevisedLongGameSlide onOpenVideo={openVideo} /><LongGameCues /></>;
       case "technological-power": return <><RevisedTechnologicalPowerSlide /><TechnologicalPowerCues /></>;
-      case "networks": return <><NetworkPowerSlide onOpenVideo={openVideo} /><NetworkCues /></>;
+      case "networks": return <NetworkPowerSlide onOpenVideo={openVideo} />;
       case "global-incentives": return <GlobalIncentivesMapSlide onOpenVideo={openVideo} />;
-      case "what-we-learned": return <><BeneathNoiseRecapSlide /><WeBuildItCue /></>;
+      case "what-we-learned": return <><WhatWeLearnedSlide /><WeBuildItCue /></>;
       case "executing-vision": return <ExecutingVisionSlide />;
       case "five-pillars": return <><RevisedFivePillarsSlide /><FivePillarsLeadIn /></>;
       case "inspiration": return <IntroVideoSlide />;
