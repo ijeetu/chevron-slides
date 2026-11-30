@@ -19,9 +19,12 @@ type PlaybackController = {
   resume: () => void;
 };
 
+// Keep the playback effect stable for recordings without video gates.
+const NO_VIDEO_GATES: readonly number[] = [];
+
 function RecordedSlideVoiceover({ slideId, title, suspended }: Props) {
   const tracks = slideVoiceovers[slideId]!;
-  const videoGates = slideVoiceoverVideoGates[slideId] ?? [];
+  const videoGates = slideVoiceoverVideoGates[slideId] ?? NO_VIDEO_GATES;
   const audioRef = useRef<HTMLAudioElement>(null);
   const controllerRef = useRef<PlaybackController | null>(null);
   const suspendedRef = useRef(suspended);
