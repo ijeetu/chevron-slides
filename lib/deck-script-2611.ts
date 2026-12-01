@@ -98,6 +98,15 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
     // 11.21.26: George's revised line, sent in chat with the 11.20.26 deck ("However, Phase 1 has a different priority." struck).
     g("s20", "We call it Viral Fusion. A platform designed to connect voices and empower change. And Phase 1 begins with the foundation of our democracy—protecting the vote."),
   ],
+  // Slide 21 (What If? — A Podcast Execution Engine): 12.01.26, the whole script in Colin Heaton's
+  // voice (the October master's George and Narrator parts), with subtitles.
+  "what-if": [
+    colin("c21w1", "What if meaningful change doesn't begin inside government? What if it begins here—with a conversation? Think about Elon Musk. Palmer Luckey. Peter Thiel. They've helped build companies that transformed industries. But none of them did it alone. It took extraordinary people. Engineers. Inventors. Entrepreneurs. And everyday people who wanted to be part of something they believed in. People who wanted their work—and their lives—to have purpose. People who believed in a vision—and helped make it real."),
+    colin("c21w2", "Technology. Manufacturing. Distribution. Individually, they create value. Together, they can create something greater than the sum of their parts. For their businesses. For the people involved. And potentially, for society."),
+    colin("c21w3", "That's what I want to explore with you, Shawn. Not another conversation about what's wrong. A conversation about what we could build together. And what becomes possible when exceptional people find a shared purpose."),
+    colin("c21w4", "A podcast cannot pass a law. But it can bring the right people together. Challenge ideas. Connect capabilities. And open the door to real-world action."),
+    colin("c21w5", "We have a vision. A strategy. And technology we're developing to support it. But none of it reaches its potential without the right people. People who want to build. Who want their work to matter. And who see an opportunity to contribute to something larger than themselves. So here's the experiment. What if this podcast could become more than a conversation? What if it could become an execution engine?"),
+  ],
   // 11.18.26: Colin and George alternate; George's "But when official elections are involved…" lead-in removed.
   "civic-os": [
     colin("c21", "Phase One begins with a Civic Operating System built around three core functions. First — Verify the Citizen. Second — Capture the Public Will. Record legitimate participation and real-time public sentiment. Third — Verify the Signal. Anchor defined events through tamper-evident digital records, creating an auditable record of public demand."),

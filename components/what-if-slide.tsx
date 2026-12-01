@@ -5,6 +5,31 @@ import { ArrowRight, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { whatIfSlide } from "@/lib/what-if-slide";
 import styles from "./what-if-slide.module.css";
 
+/*
+ * 12.01.26: Colin Heaton voices the slide in five takes. Each take maps onto the stage
+ * timeline below (ms), using word starts in the takes: "Think about…" moves on to the
+ * people, the second take brings in the capabilities, the third and fourth the
+ * opportunity, and "What if this podcast…" (17.98s into c21w5) the execution engine.
+ */
+const VOICE_END_MS = 120000;
+const VOICE_MAP: Record<string, (t: number) => number> = {
+  "/voices/colin-2611/c21w1.mp3": (t) => (t < 4 ? t * 1000 : 4000 + Math.min(1, (t - 4) / 28.5) * 35000),
+  "/voices/colin-2611/c21w2.mp3": (t) => 39000 + Math.min(1, t / 15.2) * 25000,
+  "/voices/colin-2611/c21w3.mp3": (t) => 64000 + Math.min(1, t / 11.92) * 20000,
+  "/voices/colin-2611/c21w4.mp3": (t) => 84000 + Math.min(1, t / 10.8) * 20000,
+  "/voices/colin-2611/c21w5.mp3": (t) => (t < 17.98 ? 104000 + (t / 17.98) * 3000 : 107000 + Math.min(1, (t - 17.98) / 6.02) * 12999),
+};
+
+/** The build position implied by Colin's voiceover, or null when none of his takes is loaded. */
+function voiceElapsed() {
+  const audio = document.querySelector<HTMLAudioElement>("audio[data-slide-voiceover]");
+  if (!audio) return null;
+  const src = decodeURI(new URL(audio.currentSrc || audio.src, window.location.href).pathname);
+  const map = VOICE_MAP[src];
+  if (!map) return null;
+  return audio.ended ? (src.endsWith("c21w5.mp3") ? VOICE_END_MS : map(Number.POSITIVE_INFINITY)) : map(audio.currentTime);
+}
+
 // This clock controls the visual build; the deck owns slide narration.
 function useWhatIfSequence() {
   const [elapsed, setElapsed] = useState(0);
@@ -32,7 +57,10 @@ function useWhatIfSequence() {
       const delta = hidden || wasHidden ? 0 : now - previous;
       previous = now;
       wasHidden = hidden;
-      setElapsed((value) => Math.min(duration, value + delta));
+      // While Colin's voiceover (c21w1–5) plays, the build follows his words; after his last
+      // line it runs on to the blackout and the silent title.
+      const voiced = voiceElapsed();
+      setElapsed((value) => (voiced === null ? Math.min(duration, value + delta) : Math.max(voiced, value >= VOICE_END_MS ? value + delta : 0)));
     }, 75);
     return () => window.clearInterval(timer);
   }, [duration, paused, reducedMotion, finished]);
