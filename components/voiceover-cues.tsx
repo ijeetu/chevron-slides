@@ -28,7 +28,7 @@ export function useVoiceoverPosition() {
       if (audio) {
         const src = decodeURI(new URL(audio.currentSrc || audio.src, window.location.href).pathname);
         const time = audio.ended ? Number.POSITIVE_INFINITY : audio.currentTime;
-        setPosition((prev) => (prev && prev.src === src && Math.abs(prev.time - time) < 0.04 ? prev : { src, time }));
+        setPosition((prev) => (prev?.src === src && (prev.time === time || (!audio.paused && Math.abs(prev.time - time) < 0.02)) ? prev : { src, time }));
       }
       frame = requestAnimationFrame(tick);
     };

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { SyntheticSlideVoiceover } from "@/components/synthetic-slide-voiceover";
+import { RecordedVoiceoverCaptions } from "@/components/voiceover-captions";
+import { recordedVoiceoverCaptions } from "@/lib/recorded-voiceover-captions";
 import { slideVoiceoverVideoGates, slideVoiceovers } from "@/lib/slide-voiceovers";
 import type { ViralFusionSlideId } from "@/lib/viral-fusion-deck";
 
@@ -208,8 +210,13 @@ function RecordedSlideVoiceover({ slideId, title, suspended }: Props) {
   }, [suspended]);
 
   const action = isPlaying ? "Pause" : hasError ? "Retry" : "Play";
+  const src = tracks[trackIndex];
+  const captionSrc = decodeURI(src);
+  // These slides place the captions beside their own content as part of the visual sequence.
+  const inlineCaptions = slideId === "networks" || slideId === "global-incentives";
   return <>
-    <audio ref={audioRef} src={tracks[trackIndex]} preload="auto" data-slide-voiceover data-slide-id={slideId} data-track-index={trackIndex} />
+    <audio ref={audioRef} src={src} preload="auto" data-slide-voiceover data-slide-id={slideId} data-track-index={trackIndex} />
+    {!inlineCaptions && !suspended && !hasError && !isBlocked && recordedVoiceoverCaptions[captionSrc] && <RecordedVoiceoverCaptions src={captionSrc} />}
     <button
       type="button"
       data-slide-voiceover-control

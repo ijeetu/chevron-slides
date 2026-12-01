@@ -3,7 +3,9 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { ArrowRight, Cable, ChevronRight, Cpu, Leaf, Orbit, Pause, Play, RadioTower, RotateCcw, SkipForward } from "lucide-react";
 import styles from "./opening-landscape-slides.module.css";
+import { CaptionWords, getRecordedCaption, VoiceoverCaption } from "@/components/voiceover-captions";
 import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
+import { CAPITAL_CUE_AT, CAPITAL_REVEAL_AT } from "@/lib/recorded-voiceover-captions";
 
 type MediaProps = { onOpenVideo?: (url: string) => void };
 
@@ -167,28 +169,6 @@ const CITIZEN_VERBS = [
   { at: 15.36, text: "Create change" },
   { at: 16.64, text: "Pursue lawful reform" },
 ] as const;
-const CAPTIONS: Record<string, readonly { at: number; text: string }[]> = {
-  [S12B]: [
-    { at: 0, text: "Whatever conclusion you draw about Soros himself—the larger lesson matters." },
-    { at: 6.0, text: "Networks compound power." },
-    { at: 8.3, text: "Capital alone is powerful." },
-    { at: 10.08, text: "But connect it to—" },
-    { at: 18.0, text: "It becomes something much larger." },
-    { at: 20.28, text: "Durable. Distributed." },
-    { at: 22.56, text: "Capable of influencing decisions long after any single election—or individual—is gone." },
-  ],
-  [C12B]: [
-    { at: 0, text: "And this is where the balance of power can change." },
-    { at: 3.4, text: "Historically, building influence at this scale took decades." },
-    { at: 7.9, text: "But what happens when technology compresses that timeline?" },
-    { at: 11.3, text: "What happens when citizens can—" },
-    { at: 18.28, text: "—faster than traditional institutions were designed to operate?" },
-  ],
-  [S12C]: [
-    { at: 0, text: "Then the advantage of established networks could begin to weaken." },
-    { at: 3.82, text: "Because citizens gain infrastructure of their own." },
-  ],
-};
 
 const HUB = { x: 500, y: 250 };
 const NODE_POS = NETWORK_NODES.map((_, i) => {
@@ -210,17 +190,18 @@ const CITIZEN_LINKS = CITIZENS.flatMap((c, i) =>
 function NetworkStage({ onReplay }: { onReplay: () => void }) {
   const position = useVoiceoverPosition();
   const src = position?.src;
-  const t = position?.time ?? Number.POSITIVE_INFINITY;
+  const t = position?.time ?? 0;
   // Phase: 0 George builds the network, 1 Colin's question, 2 George's answer, 3 finished / no voiceover.
-  const phase = src === S12B && Number.isFinite(t) ? 0 : src === C12B && Number.isFinite(t) ? 1 : src === S12C && Number.isFinite(t) ? 2 : 3;
+  const phase = !src || src === S12B ? 0 : src === C12B ? 1 : src === S12C && Number.isFinite(t) ? 2 : 3;
   const nodesLit = phase === 0 ? NODE_AT.filter(at => t >= at).length : 6;
   const linked = phase !== 0 || t >= 18.0;
   const pulse = phase === 0 && t >= 20.28;
-  const capitalLit = phase !== 0 || t >= 8.3;
+  const capitalLit = phase !== 0 || t >= CAPITAL_CUE_AT;
+  const capitalReveal = phase === 0 ? Math.max(0, Math.min(1, (t - CAPITAL_REVEAL_AT) / 0.3)) : 1;
   const citizensIn = phase === 1 ? Math.min(1, Math.max(0, (t - 11.3) / 6)) : phase >= 2 ? 1 : 0;
   const establishmentDim = phase === 3 || (phase === 2 && t >= 3.82) ? 0.32 : phase === 2 ? 0.55 : phase === 1 ? 0.75 : 1;
-  const lines = phase === 3 ? null : CAPTIONS[src ?? ""] ?? null;
-  const caption = lines ? lines.reduce((found, l) => (t >= l.at ? l.text : found), lines[0].text) : phase === 3 ? "Citizens gain infrastructure of their own." : "";
+  const caption = getRecordedCaption(position);
+  const centeredCaption = phase === 0 && t < CAPITAL_REVEAL_AT;
   const verbs = phase === 1 ? CITIZEN_VERBS.filter(v => t >= v.at) : phase >= 2 ? CITIZEN_VERBS : [];
   const finalCitizens = phase === 3 || (phase === 2 && t >= 3.82);
   return <section className="flex h-full w-full flex-col items-center justify-center overflow-hidden px-4 pb-20 pt-10 text-[#f4f2ec] sm:px-8" aria-labelledby="network-power-title">
@@ -246,19 +227,23 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
           <rect x={p.x - (NETWORK_NODES[i].length * 7.6 + 30)} y={p.y - 24} width={NETWORK_NODES[i].length * 15.2 + 60} height="48" rx="12" fill="#0e2232" stroke="#9beaff" strokeOpacity=".55" />
           <text x={p.x} y={p.y + 6} textAnchor="middle" fill="#e8f6fb" fontSize="17" fontWeight="600" letterSpacing="2.4">{NETWORK_NODES[i]}</text>
         </g>)}
-        <circle cx={HUB.x} cy={HUB.y} r={pulse ? 84 : 76} fill="url(#netHub)" stroke="#9beaff" strokeOpacity={capitalLit ? 0.9 : 0.35} strokeWidth="2" style={{ transition: "r .6s, stroke-opacity .6s" }} />
-        {pulse ? <circle cx={HUB.x} cy={HUB.y} r="84" fill="none" stroke="#01c7f3" strokeWidth="2" className="network-pulse" /> : null}
-        <text x={HUB.x} y={HUB.y - 14} textAnchor="middle" fill="#9beaff" fontSize="12" fontWeight="600" letterSpacing="3.5">{nodesLit ? "CONNECTED" : "ALONE"}</text>
-        <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f4f2ec" fontSize="34" fontWeight="700" letterSpacing="1">CAPITAL</text>
+        <g data-capital-hub opacity={capitalReveal}>
+          <circle cx={HUB.x} cy={HUB.y} r={pulse ? 84 : 76} fill="url(#netHub)" stroke="#9beaff" strokeOpacity={capitalLit ? 0.9 : 0.35} strokeWidth="2" style={{ transition: "r .6s, stroke-opacity .6s" }} />
+          {pulse ? <circle cx={HUB.x} cy={HUB.y} r="84" fill="none" stroke="#01c7f3" strokeWidth="2" className="network-pulse" /> : null}
+          <text x={HUB.x} y={HUB.y - 14} textAnchor="middle" fill="#9beaff" fontSize="12" fontWeight="600" letterSpacing="3.5">{nodesLit ? "CONNECTED" : "ALONE"}</text>
+          <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f4f2ec" fontSize="34" fontWeight="700" letterSpacing="1">CAPITAL</text>
+        </g>
       </g>
     </svg>
     <div className="flex min-h-[2.6rem] flex-wrap items-center justify-center gap-2">
       {verbs.map(v => <span key={v.text} className="rounded-full border border-[#f2c14e]/60 bg-[#f2c14e]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f6d78a] sm:text-sm">{v.text}</span>)}
     </div>
-    <p key={caption} className="mt-2 max-w-4xl animate-[netCaption_.5s_ease-out] text-center font-display text-[clamp(1.15rem,2.3vw,2rem)] leading-snug tracking-[-0.02em] text-[#f4f2ec]">{caption}</p>
+    {centeredCaption && caption && <VoiceoverCaption caption={caption} centered />}
+    <p data-voiceover-caption={caption && !centeredCaption ? "" : undefined} className="mt-2 min-h-[1.375em] max-w-4xl text-center font-display text-[clamp(1.15rem,2.3vw,2rem)] leading-snug tracking-[-0.02em] text-[#f4f2ec]">
+      {caption && !centeredCaption ? <CaptionWords {...caption} /> : phase === 3 ? "Citizens gain infrastructure of their own." : null}
+    </p>
     {phase === 3 ? <button type="button" onClick={onReplay} className="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9bb8ca] hover:text-[#9beaff]"><Play size={12} aria-hidden="true" />Replay the documentary</button> : null}
-    <style>{`@keyframes netCaption { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
-      .network-pulse { transform-origin: 500px 250px; animation: netPulse 1.6s ease-out infinite }
+    <style>{`.network-pulse { transform-origin: 500px 250px; animation: netPulse 1.6s ease-out infinite }
       @keyframes netPulse { from { opacity: .7; transform: scale(1) } to { opacity: 0; transform: scale(2.2) } }
       @media (prefers-reduced-motion: reduce) { .network-pulse { animation: none } }`}</style>
   </section>;
@@ -288,6 +273,7 @@ export function GlobalIncentivesMapSlide({ onOpenVideo }: MediaProps = {}) {
   };
   useVoiceoverEnded(C13, () => { if (!watched) open(); });
   const speaking = position?.src === C13 && Number.isFinite(position.time);
+  const caption = speaking ? getRecordedCaption(position) : null;
   const t = speaking ? position!.time : Number.POSITIVE_INFINITY;
   const global = t >= 2.44;
   const explaining = t >= 6.84;
@@ -325,8 +311,8 @@ export function GlobalIncentivesMapSlide({ onOpenVideo }: MediaProps = {}) {
         </div>
       </div>
     </div>
-    <p className={`mt-4 min-h-[2.4rem] max-w-3xl text-center font-display text-[clamp(1.1rem,2.1vw,1.8rem)] tracking-[-0.02em] text-[#dbe6ec] transition-opacity duration-500 ${speaking && !explaining ? "opacity-100" : "opacity-0"}`}>
-      {global ? "Beyond domestic politics, the forces become global." : "Political networks are one layer."}
+    <p data-voiceover-caption={caption ? "" : undefined} className="mt-4 min-h-[2.4rem] max-w-3xl text-center font-display text-[clamp(1.1rem,2.1vw,1.8rem)] tracking-[-0.02em] text-[#dbe6ec]">
+      {caption && <CaptionWords {...caption} />}
     </p>
   </section>;
 }
