@@ -258,10 +258,10 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
 const C13 = "/voices/colin-2611/c13.mp3";
 const GLOBAL_VIDEO_URL = "https://www.youtube.com/embed/6CN5UBeEwrU?autoplay=1";
 const EXPLANATIONS = [
-  { at: 11.36, title: "Iranian economic warfare" },
-  { at: 13.64, title: "Transnational capital" },
-  { at: 15.3, title: "American energy strategy" },
-  { at: 17.12, title: "Religious prophecy & geopolitics", sub: "A geopolitical interpretation shaped by religious prophecy" },
+  { at: 11.46, title: "Iranian economic warfare" },
+  { at: 13.76, title: "Transnational capital" },
+  { at: 15.46, title: "American energy strategy" },
+  { at: 17.26, title: "Religious prophecy & geopolitics", sub: "A geopolitical interpretation shaped by religious prophecy" },
 ] as const;
 
 export function GlobalIncentivesMapSlide({ onOpenVideo }: MediaProps = {}) {
@@ -275,10 +275,10 @@ export function GlobalIncentivesMapSlide({ onOpenVideo }: MediaProps = {}) {
   const speaking = position?.src === C13 && Number.isFinite(position.time);
   const caption = speaking ? getRecordedCaption(position) : null;
   const t = speaking ? position!.time : Number.POSITIVE_INFINITY;
-  const global = t >= 2.44;
-  const explaining = t >= 6.84;
+  const global = t >= 2.46;
+  const explaining = t >= 6.94;
   const shown = EXPLANATIONS.filter(e => t >= e.at).length;
-  const letsWatch = t >= 21.2;
+  const letsWatch = t >= 25.26;
   return <section className="flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-10 text-[#f4f2ec] sm:px-10" aria-labelledby="global-incentives-title">
     <p className="text-[0.7rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">Beneath the Noise // 04</p>
     <h1 id="global-incentives-title" className="mt-2 text-center font-display text-[clamp(1.8rem,4vw,3.6rem)] font-semibold leading-none tracking-[-0.04em]">Global Incentives</h1>
@@ -346,5 +346,9 @@ export function RevisedFivePillarsSlide() {
     <div className={styles.pillarOutcome} data-visible={stage >= 6} aria-hidden={stage < 6}>
       <h2 className="font-display">Action is the ultimate currency of freedom.</h2>
     </div>
+    {/* 11.30.26: after George's last line, this subtitle comes back at the bottom and holds. */}
+    {position?.src === "/voices/george-2611/s18a.mp3" && !Number.isFinite(position.time)
+      ? <VoiceoverCaption caption={{ text: "And every pillar shortens the distance between public voice and lawful action.", active: -1 }} />
+      : null}
   </SlideFrame>;
 }

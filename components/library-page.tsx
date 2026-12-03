@@ -38,7 +38,7 @@ import { RevisedCivicConnectivitySlide, RevisedStrategicAllianceSlide, RevisedBl
 import { LONG_GAME_VIDEO_URL, RevisedLongGameSlide, RevisedTechnologicalPowerSlide } from "@/components/opening-context-slides";
 import { CivicOsDiagramSlide } from "@/components/civic-os-diagram-slide";
 import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
-import { ColinIntroSlide, ExecutingVisionSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues, WeBuildItCue, WhatWeLearnedSlide } from "@/components/script-2611-slides";
+import { ColinIntroSlide, ExecutingVisionSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues, WhatWeLearnedSlide } from "@/components/script-2611-slides";
 import { namedHashMatchesSlide, pageFromHash, slideIndex, standaloneSlideDestination, viralFusionDeck } from "@/lib/viral-fusion-deck";
 
 type Deck = {
@@ -998,12 +998,20 @@ function CompetitionSequenceSlide({ onOpenVideo }: { onOpenVideo: (url: string) 
         <RollingPie time={time} />
       ) : (
         <div className="mx-auto max-w-3xl">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.3em] text-[#9beaff] sm:text-xs">Beneath the Noise // 01</p>
-          <h1 className={`${slideTitleTypography} mt-4 text-[#f4f2ec]`}>The Competition for Power</h1>
+          {/* 11.30.26: BENEATH THE NOISE // 01 starts large in the center, then shrinks and the title comes in. */}
+          <p className="competition-intro-eyebrow text-[0.72rem] font-semibold uppercase tracking-[0.3em] text-[#9beaff] sm:text-xs">Beneath the Noise // 01</p>
+          <h1 className={`${slideTitleTypography} competition-intro-rest mt-4 text-[#f4f2ec]`}>The Competition for Power</h1>
+          <style>{`
+            .competition-intro-eyebrow { animation: competitionEyebrow 3.4s cubic-bezier(.2,.7,.2,1) both; }
+            .competition-intro-rest { animation: competitionRest 3.4s ease-out both; }
+            @keyframes competitionEyebrow { 0%, 45% { transform: translateY(4.5rem) scale(4.2); color: #f4f2ec; letter-spacing: .12em } 75%, 100% { transform: none } }
+            @keyframes competitionRest { 0%, 62% { opacity: 0; transform: translateY(12px) } 100% { opacity: 1; transform: none } }
+            @media (prefers-reduced-motion: reduce) { .competition-intro-eyebrow, .competition-intro-rest { animation: none } }
+          `}</style>
           <button
             type="button"
             onClick={() => onOpenVideo(BENEATH_NOISE_POWER_VIDEO_URL)}
-            className="group mt-10 inline-flex min-h-12 items-center gap-3 rounded-full border border-[#9beaff]/35 bg-[#9beaff]/[0.08] px-6 py-3 text-[0.85rem] font-semibold tracking-[0.08em] text-[#9beaff] transition-colors hover:border-[#9beaff]/70 hover:bg-[#9beaff]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9beaff]"
+            className="competition-intro-rest group mt-10 inline-flex min-h-12 items-center gap-3 rounded-full border border-[#9beaff]/35 bg-[#9beaff]/[0.08] px-6 py-3 text-[0.85rem] font-semibold tracking-[0.08em] text-[#9beaff] transition-colors hover:border-[#9beaff]/70 hover:bg-[#9beaff]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9beaff]"
           >
             <Play aria-hidden="true" className="h-4 w-4 fill-current" />
             WATCH THE COMPETITION FOR POWER
@@ -3106,7 +3114,7 @@ export function LibraryPage() {
       case "technological-power": return <><RevisedTechnologicalPowerSlide /><TechnologicalPowerCues /></>;
       case "networks": return <NetworkPowerSlide onOpenVideo={openVideo} />;
       case "global-incentives": return <GlobalIncentivesMapSlide onOpenVideo={openVideo} />;
-      case "what-we-learned": return <><WhatWeLearnedSlide /><WeBuildItCue /></>;
+      case "what-we-learned": return <WhatWeLearnedSlide />;
       case "executing-vision": return <ExecutingVisionSlide />;
       case "five-pillars": return <><RevisedFivePillarsSlide /><FivePillarsLeadIn /></>;
       case "inspiration": return <IntroVideoSlide />;

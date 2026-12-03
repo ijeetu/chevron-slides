@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { CueStatement, CueSteps, VoiceoverCues, useVoiceoverPosition } from "@/components/voiceover-cues";
 
 /** Slide 3 — Colin Heaton's personal introduction (VF_Pres_11.08.26; photo, books and channels per 11.16–11.17.26). */
@@ -49,7 +51,8 @@ const VISION_LEAD_IN = 8.7;
 const VISION_TITLES = [
   { text: "1776 – 2026", from: 0, to: 2.9 },
   { text: "250 YEARS", from: 2.9, to: 5.8 },
-  { text: "EXECUTING THE VISION", from: 5.8, to: 8.5 },
+  // 11.30.26: "EXECUTING THE VISION" struck; READY FOR CHANGE? large on screen, then the slide format.
+  { text: "READY FOR CHANGE?", from: 5.8, to: 8.5 },
 ];
 
 function VisionTitleSequence() {
@@ -306,32 +309,189 @@ function Subtitles({ time, lines }: { time: number; lines: readonly { at: number
   );
 }
 
-/** Slide 11 — technological power (Colin), then George on the architecture behind policy (11.27.26), then Colin: THE NETWORK. */
+/*
+ * Slide 8 — Technological Power (VF_Pres_11.30.26). Colin's c11a now has short pauses after each
+ * item so every visual holds (cuts below); times are in the paced take. George's s11c names the
+ * architecture behind policy, with examples for each part, then Colin closes on THE NETWORK.
+ */
+const C11A_CUTS = [[3.82, 1.2], [8.82, 1.0], [10.66, 1.2], [20.65, 1.2], [21.68, 1.2], [23.34, 1.6], [24.1, 1.4], [25.66, 1.4], [37.68, 0.8]] as const;
+/** A word start in the original c11a take, moved to the paced take. */
+const paced = (t: number) => t + C11A_CUTS.reduce((sum, [cut, pause]) => (t >= cut ? sum + pause : sum), 0);
+
+const TECH_PEOPLE = [
+  { name: "Peter Thiel", src: "/technocrats/peter-thiel.jpg" },
+  { name: "Elon Musk", src: "/technocrats/elon-musk.webp" },
+  { name: "Marc Andreessen", src: "/technocrats/marc-andreessen.jpg" },
+  { name: "David Sacks", src: "/technocrats/david-sacks.jpg" },
+  { name: "JD Vance", src: "/technocrats/jd-vance.jpg" },
+  { name: "Alex Karp", src: "/tech-power/karp.webp" },
+  { name: "Palmer Luckey", src: "/tech-power/luckey.webp" },
+  { name: "Sam Altman", src: "/tech-power/altman.webp" },
+  { name: "Jensen Huang", src: "/tech-power/huang.webp" },
+  { name: "Mark Zuckerberg", src: "/tech-power/zuckerberg.webp" },
+  { name: "Larry Ellison", src: "/tech-power/ellison.webp" },
+] as const;
+
+function TechPeople({ time }: { time: number }) {
+  const look = time >= 2.28;
+  return (
+    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6">
+      <div className={`grid w-full max-w-4xl grid-cols-4 gap-3 transition-all duration-700 sm:grid-cols-6 ${look ? "opacity-40" : ""}`}>
+        {TECH_PEOPLE.map((person, i) => (
+          <figure key={person.name} className="m-0 transition-all duration-500" style={{ opacity: time >= i * 0.16 ? 1 : 0, transform: time >= i * 0.16 ? "none" : "translateY(8px)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={person.src} alt={person.name} className="aspect-square w-full rounded-xl object-cover grayscale-[35%]" />
+            <figcaption className="mt-1 text-center text-[0.62rem] uppercase tracking-[0.14em] text-[#9bb8ca] sm:text-xs">{person.name}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="mt-8 text-center font-display text-[clamp(1.8rem,4.4vw,4rem)] font-semibold tracking-[-0.03em] text-[#f4f2ec]">
+        {look ? "Look at what they represent." : "Don’t get lost in the personalities."}
+      </p>
+    </div>
+  );
+}
+
+type Beat = { title: string; caption: string; src?: string; contain?: boolean; note?: string; chips?: readonly string[] };
+
+function PhotoBeat({ beat }: { beat: Beat }) {
+  return (
+    <div className="pointer-events-none fixed inset-0 bg-[#07101a]">
+      {beat.src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={beat.src} alt={beat.caption} className={`absolute inset-0 h-full w-full ${beat.contain ? "object-contain p-[6vh] pl-[38vw]" : "object-cover"}`} />
+      ) : null}
+      <div className={`absolute inset-0 ${beat.src && !beat.contain ? "bg-[linear-gradient(90deg,rgba(7,16,26,.88),rgba(7,16,26,.25)_55%,rgba(7,16,26,.1))]" : ""}`} />
+      <div className="absolute left-6 top-1/2 max-w-[36rem] -translate-y-1/2 sm:left-12">
+        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-xs">Technological power</p>
+        <p className="mt-3 font-display text-[clamp(2.4rem,5.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[#f4f2ec]">{beat.title}</p>
+        <p className="mt-4 text-base leading-snug text-[#dbe6ec] sm:text-xl">{beat.caption}</p>
+        {beat.chips ? (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {beat.chips.map((chip) => <span key={chip} className="rounded-full border border-[#9beaff]/40 bg-[#9beaff]/10 px-4 py-1.5 text-sm font-semibold tracking-[0.04em] text-[#e8f6fb]">{chip}</span>)}
+          </div>
+        ) : null}
+        {beat.note ? <p className="mt-3 text-[0.65rem] uppercase tracking-[0.2em] text-white/45">{beat.note}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/** Beats over Colin's c11a, keyed by the original word starts. */
+const TECH_BEATS: readonly { from: number; to: number; beat: Beat }[] = [
+  { from: paced(8.02), to: paced(9.12), beat: { title: "Military", caption: "A robotic quadruped (Ghost Robotics Vision 60) on patrol at Barksdale Air Force Base.", src: "/tech-power/robot-dog.webp", note: "Photo: U.S. Air Force · public domain" } },
+  { from: paced(9.12), to: paced(10.82), beat: { title: "Geopolitical", caption: "Palantir’s Maven Smart System — AI-driven targeting and battlefield awareness, in use across the U.S. military.", src: "/tech-power/maven.webp", note: "Photo: U.S. Army (soldier working in Maven) · public domain" } },
+  { from: paced(19.22), to: paced(20.82), beat: { title: "Artificial intelligence", caption: "The companies racing to build frontier AI.", chips: ["OpenAI", "Google DeepMind", "Anthropic", "xAI", "Meta", "Microsoft", "NVIDIA"] } },
+  { from: paced(20.82), to: paced(21.82), beat: { title: "Robotics", caption: "Tesla Optimus — a human-sized, bipedal robot for unsafe, repetitive and everyday tasks in factories and homes.", src: "/tech-power/optimus.webp", contain: true, note: "Photo: Sikander · CC BY-SA 4.0" } },
+  { from: paced(21.82), to: paced(23.34) - 0.8, beat: { title: "Advanced manufacturing", caption: "Tesla’s “unboxed” process — a vehicle built as parallel sub-assemblies, then joined at the end (Gigafactory Texas).", src: "/tech-power/gigafactory-texas.webp", note: "Photo: Larry D. Moore · CC BY 4.0" } },
+  { from: paced(23.34) - 0.8, to: paced(23.52), beat: { title: "Advanced manufacturing", caption: "Relativity Space — AI-driven, 3D-printed rockets (Terran R).", src: "/tech-power/terran-r.webp", contain: true, note: "Illustration: Osunpokeh · CC BY-SA 4.0" } },
+  { from: paced(23.52), to: paced(24.32), beat: { title: "Energy", caption: "X-energy — TRISO-X fuel pebbles, the fuel for the Xe-100 four-pack advanced reactor.", src: "/tech-power/triso-particle.webp", contain: true, note: "Image: TRISO fuel particle, U.S. Department of Energy · public domain" } },
+  { from: paced(24.32), to: paced(25.9), beat: { title: "Digital infrastructure", caption: "xAI’s “Colossus” in Memphis — one of the world’s largest AI supercomputers. The cloud, made physical.", src: "/long-game/ai-at-scale.webp", note: "Illustrative image" } },
+];
+
+function AccelerateChain({ time }: { time: number }) {
+  const steps = [{ at: paced(28.12), text: "Remove barriers" }, { at: paced(29.58), text: "Mobilize capital" }, { at: paced(30.94), text: "Expand domestic capability" }];
+  return (
+    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6 text-center">
+      <p className="text-[0.75rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-sm">Then accelerate their development</p>
+      <div className="mt-8 flex flex-col items-center gap-4 lg:flex-row lg:gap-6">
+        {steps.map((s, i) => (
+          <div key={s.text} className={`flex items-center gap-4 transition-all duration-500 lg:gap-6 ${time >= s.at ? "opacity-100" : "translate-y-2 opacity-0"}`}>
+            {i > 0 ? <span aria-hidden="true" className="font-display text-4xl text-[#9beaff]">→</span> : null}
+            <span className="rounded-2xl border border-[#9beaff]/40 bg-[#9beaff]/[0.07] px-6 py-4 font-display text-[clamp(1.5rem,3vw,2.6rem)] font-semibold uppercase tracking-[0.02em] text-[#f4f2ec]">{s.text}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GovernmentIndustry({ time }: { time: number }) {
+  const together = time >= paced(35.24);
+  return (
+    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6 text-center">
+      <div className="relative flex items-center justify-center">
+        {(["Government", "Industry"] as const).map((label, i) => (
+          <div key={label} className={`flex h-44 w-44 items-center ${i === 0 ? "justify-start pl-6 sm:pl-8" : "justify-end pr-6 sm:pr-8"} rounded-full border-2 border-[#9beaff]/60 bg-[#9beaff]/10 font-display text-base font-semibold uppercase tracking-[0.1em] text-[#f4f2ec] transition-transform duration-[1400ms] ease-out sm:h-56 sm:w-56 sm:text-xl`} style={{ transform: `translateX(${(i === 0 ? 1 : -1) * (together ? 2.8 : -3)}rem)`, mixBlendMode: "screen" }}>
+            {label}
+          </div>
+        ))}
+      </div>
+      <p className="mt-10 font-display text-[clamp(1.4rem,3vw,2.6rem)] tracking-[-0.02em] text-[#f4f2ec]">Bring government and industry together—<span className="text-[#9beaff]">to move faster.</span></p>
+      <figure className={`mt-6 flex items-center gap-3 transition-opacity duration-700 ${together ? "opacity-100" : "opacity-0"}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/tech-power/white-house-dell.webp" alt="President Trump and Dell CEO Michael Dell at the White House" className="h-20 w-16 rounded-md object-cover" />
+        <figcaption className="max-w-xs text-left text-xs text-[#9bb8ca]">President Trump with Dell CEO Michael Dell at the White House, December 2, 2025 <span className="block uppercase tracking-[0.16em] text-white/40">Photo: The White House · public domain</span></figcaption>
+      </figure>
+    </div>
+  );
+}
+
+const ARCHITECTURE = [
+  { at: 5.42, title: "Donors", examples: "Mega-donors across the spectrum — e.g., George Soros, the Koch network, Michael Bloomberg, Elon Musk" },
+  { at: 6.22, title: "Foundations", examples: "Gates Foundation · Open Society Foundations · Ford Foundation · Bradley Foundation" },
+  { at: 7.28, title: "Advocacy organizations", examples: "ACLU · NRA · AARP · Heritage Action" },
+  { at: 8.72, title: "Political networks", examples: "ActBlue · WinRed · Americans for Prosperity · Turning Point USA" },
+  { at: 9.9, title: "Media", examples: "Cable news · national newspapers · X · podcasts" },
+  { at: 10.66, title: "Legal institutions", examples: "Federalist Society · American Constitution Society · the Supreme Court bar" },
+  { at: 11.9, title: "Private capital", examples: "BlackRock · Vanguard · Andreessen Horowitz · Founders Fund" },
+  { at: 12.92, title: "Competing centers of influence", examples: "Silicon Valley · Wall Street · Washington · Beijing" },
+] as const;
+
+function Architecture({ time }: { time: number }) {
+  const lit = ARCHITECTURE.filter((a) => time >= a.at).length;
+  return (
+    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-5 sm:px-10">
+      <p className="text-center text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-xs">Behind public policy sits another architecture</p>
+      <ul className="mt-6 grid w-full max-w-6xl list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        {ARCHITECTURE.map((a, i) => (
+          <li key={a.title} className={`rounded-2xl border px-4 py-4 transition-all duration-500 ${i < lit ? "border-[#9beaff]/40 bg-[#9beaff]/[0.07] opacity-100" : "translate-y-2 border-transparent opacity-0"} ${i === lit - 1 ? "ring-1 ring-[#9beaff]/70" : ""}`}>
+            <p className="font-display text-[clamp(1.05rem,1.6vw,1.4rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{a.title}</p>
+            <p className="mt-2 text-sm leading-snug text-[#b9ccd8]">{a.examples}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-center text-[0.65rem] uppercase tracking-[0.2em] text-white/40">Illustrative examples from across the political spectrum</p>
+    </div>
+  );
+}
+
+/** Slide 8 — Technological Power (VF_Pres_11.30.26). */
 export function TechnologicalPowerCues() {
-  const colinC11a = colinTrack("c11a");
-  const georgeS11c = george("s11c");
-  // Seconds into each take where each item is named.
-  const tech = { from: 19.0, to: 26.0, at: [0.2, 1.8, 2.8, 4.5, 5.3] };
-  const network = { from: 5.3, to: 14.75, at: [0.17, 0.9, 1.86, 3.45, 4.62, 5.28, 6.56, 7.6] };
+  const c11a = colinTrack("c11a");
+  const s11c = george("s11c");
+  const at = (from: number, to: number, render: (t: number) => ReactNode) => ({ src: c11a, from, to, render: (p: number) => render(from + p * (to - from)) });
   return (
     <VoiceoverCues
       cues={[
-        { src: colinC11a, from: tech.from, to: tech.to, render: (p) => (
-          <CueSteps steps={["ARTIFICIAL INTELLIGENCE", "ROBOTICS", "ADVANCED MANUFACTURING", "ENERGY", "DIGITAL INFRASTRUCTURE"]} progress={atTimes(tech.at, tech.to - tech.from)(p)} />
+        at(0.02, paced(4.06), (t) => <TechPeople time={t} />),
+        at(paced(4.06), paced(8.02), () => (
+          <CueStatement eyebrow="Technology is becoming one of the defining sources of">Economic— military— and geopolitical power.</CueStatement>
+        )),
+        ...TECH_BEATS.map(({ from, to, beat }) => at(from, to, () => <PhotoBeat beat={beat} />)),
+        at(paced(10.82), paced(19.22), () => (
+          <CueStatement eyebrow="Across their different ambitions, one pattern emerges">An effort to build technologies with the potential to shape the next century.</CueStatement>
+        )),
+        at(paced(25.9), paced(28.12), () => <Subtitles time={0} lines={[{ at: 0, text: "Then accelerate their development." }]} />),
+        at(paced(28.12), paced(32.98), (t) => <AccelerateChain time={t} />),
+        at(paced(32.98), paced(37.84), (t) => <GovernmentIndustry time={t} />),
+        at(paced(37.84), paced(40.3), () => <Subtitles time={0} lines={[{ at: 0, text: "This is more than technological progress." }]} />),
+        { src: c11a, from: paced(40.3), to: Number.POSITIVE_INFINITY, render: () => (
+          <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6 text-center">
+            <p className="text-[0.75rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-sm">It is</p>
+            <p className="mt-4 max-w-6xl font-display text-[clamp(3rem,8.5vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#f4f2ec]">A strategy for national power.</p>
+          </div>
         ) },
-        { src: colinC11a, from: 40.2, to: Number.POSITIVE_INFINITY, render: () => <CueStatement eyebrow="More than technological progress">A strategy for national power.</CueStatement> },
-        { src: georgeS11c, from: 0, to: network.from, render: (p) => (
-          <Subtitles time={p * network.from} lines={[
+        { src: s11c, from: 0.02, to: 5.3, render: (p) => (
+          <Subtitles time={0.02 + p * 5.28} lines={[
             { at: 0, text: "Because technology is only one layer of power." },
             { at: 2.69, text: "Behind public policy sits another architecture." },
           ]} />
         ) },
-        { src: georgeS11c, from: network.from, to: network.to, render: (p) => (
-          <CueSteps eyebrow="Behind public policy sits another architecture" steps={["DONORS", "FOUNDATIONS", "ADVOCACY ORGANIZATIONS", "POLITICAL NETWORKS", "MEDIA", "LEGAL INSTITUTIONS", "PRIVATE CAPITAL", "COMPETING CENTERS OF INFLUENCE"]} progress={atTimes(network.at, network.to - network.from)(p)} />
-        ) },
-        { src: georgeS11c, from: network.to, to: Number.POSITIVE_INFINITY, render: (p) => (
-          <Subtitles time={network.to + p * 4} lines={[
-            { at: network.to, text: "Technology may determine what is possible." },
+        { src: s11c, from: 5.3, to: 14.75, render: (p) => <Architecture time={5.3 + p * 9.45} /> },
+        { src: s11c, from: 14.75, to: Number.POSITIVE_INFINITY, render: (p) => (
+          <Subtitles time={14.75 + p * 4} lines={[
+            { at: 14.75, text: "Technology may determine what is possible." },
             { at: 17.01, text: "But networks can determine what becomes funded, permitted, adopted, and institutionalized." },
           ]} />
         ) },
@@ -364,6 +524,19 @@ export function ProblemsWordCues() {
             </div>
           );
         } },
+        // 11.30.26: "…to consolidate power, influence, and wealth." large on screen (22.3s, 23.26s, 24.1s).
+        { src: s07b, from: 21.7, to: 25.1, render: (p) => {
+          const t = 21.7 + p * 3.4;
+          const gains = [{ at: 22.3, text: "POWER" }, { at: 23.26, text: "INFLUENCE" }, { at: 24.1, text: "WEALTH" }];
+          return (
+            <div className="flex flex-col items-center gap-3 text-center">
+              <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-xs">Opportunities to consolidate—</p>
+              {gains.map((w) => (
+                <p key={w.text} className={`font-display text-[clamp(2.4rem,7vw,6rem)] font-semibold leading-none tracking-[0.02em] text-[#f4f2ec] transition-all duration-500 ${t >= w.at ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}>{w.text}</p>
+              ))}
+            </div>
+          );
+        } },
       ]}
     />
   );
@@ -391,6 +564,14 @@ export function WhatWeLearnedSlide() {
   const people = t >= 8.48;
   const republic = t >= 13.36;
   const action = t >= 17.18;
+  // 11.30.26: "We build it." finishes the slide and stays on screen.
+  if (position?.src === s14b) {
+    return (
+      <section className="flex h-full w-full items-center justify-center px-6 text-center" aria-label="We build it.">
+        <p className="font-display text-[clamp(3rem,10vw,8rem)] font-semibold leading-none tracking-[-0.04em] text-[#f4f2ec] motion-safe:animate-[fadeIn_.6s_ease-out]">WE BUILD IT.</p>
+      </section>
+    );
+  }
   return (
     <section className="flex h-full w-full flex-col items-center justify-center px-5 pb-20 pt-10 text-center text-[#f4f2ec] sm:px-10" aria-labelledby="learned-title">
       <p className="text-[0.7rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">Beneath the Noise</p>
@@ -414,10 +595,6 @@ export function WhatWeLearnedSlide() {
   );
 }
 
-/** Slide 14 — George's answer. */
-export function WeBuildItCue() {
-  return <VoiceoverCues cues={[{ src: george("s14b"), from: 0, to: Number.POSITIVE_INFINITY, render: () => <CueStatement>WE BUILD IT.</CueStatement> }]} />;
-}
 
 
 const AI_LADY_SCENES = [

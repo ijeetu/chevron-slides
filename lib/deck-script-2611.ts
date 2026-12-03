@@ -64,11 +64,13 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
     // 11.17.26 (rev 2): the title shows, then the Power of Networks video plays — no lead-in narration.
     { ...g("s12b", "Whatever conclusion you draw about Soros himself— the larger lesson matters. Networks compound power. Capital alone is powerful. But connect it to— Institutions. Media. Law. Politics. Research. And organized action. It becomes something much larger. It becomes durable. Distributed. And capable of influencing decisions long after any single election— or individual— is gone."), afterVideo: true },
     colin("c12b", "And this is where the balance of power can change. Because historically— building influence at this scale took decades. But what happens when technology compresses that timeline? What happens when citizens can— Organize. Understand. Create change. And pursue lawful reform— faster than traditional institutions were designed to operate?"),
-    g("s12c", "Then the advantage of established networks could begin to weaken. Because citizens gain infrastructure of their own."),
+    // 11.30.26: "could" struck (re-voiced as "begins to weaken").
+    g("s12c", "Then the advantage of established networks begins to weaken. Because citizens gain infrastructure of their own."),
     // 11.17.26: "Because our vision is global too." removed
   ],
   "global-incentives": [
-    colin("c13", "Political networks are one layer. But beyond domestic politics, the forces become global. In the next video, Andrei Jikh explores four competing explanations: The Iranian economic warfare. Transnational capital. American energy strategy. And a geopolitical interpretation shaped by religious prophecy. Let's watch."),
+    // 11.30.26: "Each of these can negatively affect the citizens of the countries involved." added (one take).
+    colin("c13", "Political networks are one layer. But beyond domestic politics, the forces become global. In the next video, Andrei Jikh explores four competing explanations: The Iranian economic warfare. Transnational capital. American energy strategy. And a geopolitical interpretation shaped by religious prophecy. Each of these can negatively affect the citizens of the countries involved. Let's watch."),
   ],
   "what-we-learned": [
     // 11.17.26: Colin's "Pull back…" recap removed
@@ -80,7 +82,7 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
     g("s15a", "A movement can start with one man— someone who executes a strong vision with absolute conviction and puts in the time. His vision— look at what it became."),
     // 11.22.26: George's middle section is rewritten (recounts and audits since 2000).
     g("s15b", "But the people are ready for more than talk and debate. We've had decades of that. Simply showing up to vote hasn't delivered the results people were promised. Since the year 2000, we've seen dozens of statewide recounts and tens of thousands of audits—yet millions of Americans are still left asking: Do our votes count with absolute certainty?"),
-    g("s15c", "What do we do when our constitutional republic stops working for “We the People”—when leaders speak of protecting democracy, yet the system offers no real way to hold them accountable?"),
+    g("s15c", "What do we do when our constitutional republic stops working for “We the People”—when leaders speak of protecting democracy, yet the system offers no real way to hold them accountable? Or create change?"),
     g("s15d", "I want you to see what becomes possible when we combine the raw distribution power of a podcast with a clear strategy, operational tools, intelligence, and people united by purpose. Not to start another conversation—but to put action into motion. To prove through execution what America First actually looks like. And through the results we achieve, build the foundation for the movement—and the new political party—we envision."),
     g("s15e", "TPUSA was a turning point. This platform is what comes next."),
   ],

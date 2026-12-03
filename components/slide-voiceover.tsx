@@ -213,7 +213,8 @@ function RecordedSlideVoiceover({ slideId, title, suspended }: Props) {
   const src = tracks[trackIndex];
   const captionSrc = decodeURI(src);
   // These slides place the captions beside their own content as part of the visual sequence.
-  const inlineCaptions = slideId === "networks" || slideId === "global-incentives";
+  // 11.30.26: What We Learned already shows George's words on the slide ("double subtitles").
+  const inlineCaptions = slideId === "networks" || slideId === "global-incentives" || slideId === "what-we-learned";
   return <>
     <audio ref={audioRef} src={src} preload="auto" data-slide-voiceover data-slide-id={slideId} data-track-index={trackIndex} />
     {!inlineCaptions && !suspended && !hasError && !isBlocked && recordedVoiceoverCaptions[captionSrc] && <RecordedVoiceoverCaptions src={captionSrc} />}
