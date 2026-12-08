@@ -1322,10 +1322,10 @@ function IntroVideoSlide() {
   const [videoPhase, setVideoPhase] = useState<"george" | "trump" | "hold" | "return" | "ended">("george");
   // VF_Pres_11.13.26: "Finish video @0:31". The video stops there, before the
   // January 6 splice below (captions finish that sentence at 85.219s).
-  // 11.22.26: George's introduction now comes from the Viral Fusion Presentation recording
-  // (vimeo.com/1106898871): "My name is George Partsch…" (0:22.7) through "…protecting the future of freedom." (1:18.2).
-  const georgeStartTime = 22.7;
-  const georgeEndTime = 78.3;
+  // 12.08.26: George's introduction is its own louder clip (vimeo.com/1253574862, 55.66s):
+  // "My name is George Partsch…" through "…protecting the future of freedom.", from 0.
+  const georgeStartTime = 0;
+  const georgeEndTime = 55.6;
   const georgeSpliceTime = Number.POSITIVE_INFINITY; // the January 6 splice belonged to the earlier cut
 
   useEffect(() => () => transitionTimersRef.current.forEach(window.clearTimeout), []);
@@ -1452,7 +1452,7 @@ function IntroVideoSlide() {
             <div className="relative aspect-video">
               <iframe
                 ref={georgeVideoRef}
-                src="https://player.vimeo.com/video/1106898871?h=b6d7cc9d40&badge=0&autopause=0&api=1&player_id=george-intro&app_id=58479&autoplay=1#t=22.7s"
+                src="https://player.vimeo.com/video/1253574862?h=10999b7efc&badge=0&autopause=0&api=1&player_id=george-intro&app_id=58479&autoplay=1"
                 title="George introduction video"
                 className="h-full w-full"
                 allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
@@ -1556,7 +1556,7 @@ function ItsAllALieVideoSlide() {
 
 // Full opening chapter (slide1_full, 30 min) hosted on Vimeo.
 const OPENING_CHAPTER_VIMEO_URL =
-  "https://player.vimeo.com/video/1248776836?h=0289a05b1c&badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1";
+  "https://player.vimeo.com/video/1253574522?h=bfecb2589c&badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1";
 
 function TulsiIntroVideoSlide() {
   return (
