@@ -310,196 +310,344 @@ function Subtitles({ time, lines }: { time: number; lines: readonly { at: number
 }
 
 /*
- * Slide 8 — Technological Power (VF_Pres_11.30.26). Colin's c11a now has short pauses after each
- * item so every visual holds (cuts below); times are in the paced take. George's s11c names the
- * architecture behind policy, with examples for each part, then Colin closes on THE NETWORK.
+ * Slide 8 — Technological Power (Slide 8 production guide, 12.11.26). Colin's c11a has short
+ * pauses after each item so every visual holds (cuts below; times are in the paced take). Then
+ * the harder question (c11b1, with a silent THE POWER OF NETWORKS card in its 3-second tail),
+ * George's architecture of influence (s11c) and Colin's THE NETWORK (c11c).
+ * Photos come from the client's Slide 8 asset pack; those marked illustrative are not documentary.
  */
 const C11A_CUTS = [[3.82, 1.2], [8.82, 1.0], [10.66, 1.2], [20.65, 1.2], [21.68, 1.2], [23.34, 1.6], [24.1, 1.4], [25.66, 1.4], [37.68, 0.8]] as const;
 /** A word start in the original c11a take, moved to the paced take. */
 const paced = (t: number) => t + C11A_CUTS.reduce((sum, [cut, pause]) => (t >= cut ? sum + pause : sum), 0);
 
-const TECH_PEOPLE = [
-  { name: "Peter Thiel", src: "/technocrats/peter-thiel.jpg" },
-  { name: "Elon Musk", src: "/technocrats/elon-musk.webp" },
-  { name: "Marc Andreessen", src: "/technocrats/marc-andreessen.jpg" },
-  { name: "David Sacks", src: "/technocrats/david-sacks.jpg" },
-  { name: "JD Vance", src: "/technocrats/jd-vance.jpg" },
-  { name: "Alex Karp", src: "/tech-power/karp.webp" },
-  { name: "Palmer Luckey", src: "/tech-power/luckey.webp" },
-  { name: "Sam Altman", src: "/tech-power/altman.webp" },
-  { name: "Jensen Huang", src: "/tech-power/huang.webp" },
-  { name: "Mark Zuckerberg", src: "/tech-power/zuckerberg.webp" },
-  { name: "Larry Ellison", src: "/tech-power/ellison.webp" },
+const BG = "pointer-events-none fixed inset-0 bg-[#07101a]";
+const EYEBROW = "text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-xs";
+const shown = (on: boolean) => (on ? "opacity-100" : "translate-y-2 opacity-0");
+
+function Photo({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} className={`h-full w-full object-cover ${className}`} />;
+}
+
+/** Points of light joined by thin lines — the backdrop for the network beats. */
+const NET_POINTS = [[8, 20], [22, 64], [31, 30], [44, 78], [50, 48], [58, 16], [67, 62], [79, 34], [90, 72], [15, 86], [86, 12], [38, 8], [72, 90], [94, 46]] as const;
+const NET_LINKS = [[0, 2], [2, 4], [1, 2], [1, 3], [3, 4], [4, 5], [4, 6], [5, 7], [6, 7], [6, 8], [7, 13], [8, 13], [1, 9], [3, 12], [6, 12], [5, 11], [2, 11], [7, 10], [0, 9]] as const;
+function NetworkField({ time, dim = false }: { time: number; dim?: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${dim ? "opacity-35" : "opacity-100"}`}>
+      {NET_LINKS.map(([a, b], i) => (
+        <line key={i} x1={NET_POINTS[a][0]} y1={NET_POINTS[a][1]} x2={NET_POINTS[b][0]} y2={NET_POINTS[b][1]} stroke="#9beaff" strokeWidth="0.08" style={{ opacity: Math.min(0.45, Math.max(0, (time - 0.3 - i * 0.07) * 0.9)), transition: "opacity .3s" }} />
+      ))}
+      {NET_POINTS.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="0.35" fill="#dff7ff" style={{ opacity: Math.min(1, Math.max(0, (time - i * 0.06) * 2)), transition: "opacity .3s" }} />
+      ))}
+    </svg>
+  );
+}
+
+const PERSONALITIES = [
+  { name: "Elon Musk", src: "/tech-power/p-musk.webp" },
+  { name: "Palmer Luckey", src: "/tech-power/p-luckey.webp" },
+  { name: "Sam Altman", src: "/tech-power/p-altman.webp" },
+  { name: "Jensen Huang", src: "/tech-power/p-huang.webp" },
 ] as const;
 
-function TechPeople({ time }: { time: number }) {
+/** 01 — four editorial portraits together on "Don't"; a slow pull back on "represent". */
+function Personalities({ time }: { time: number }) {
   const look = time >= 2.28;
   return (
-    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6">
-      <div className={`grid w-full max-w-4xl grid-cols-4 gap-3 transition-all duration-700 sm:grid-cols-6 ${look ? "opacity-40" : ""}`}>
-        {TECH_PEOPLE.map((person, i) => (
-          <figure key={person.name} className="m-0 transition-all duration-500" style={{ opacity: time >= i * 0.16 ? 1 : 0, transform: time >= i * 0.16 ? "none" : "translateY(8px)" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={person.src} alt={person.name} className="aspect-square w-full rounded-xl object-cover grayscale-[35%]" />
-            <figcaption className="mt-1 text-center text-[0.62rem] uppercase tracking-[0.14em] text-[#9bb8ca] sm:text-xs">{person.name}</figcaption>
+    <div className={`${BG} flex flex-col items-center justify-center px-6`}>
+      <div className="grid w-full max-w-5xl grid-cols-4 gap-3 transition-transform ease-out sm:gap-4" style={{ transform: `scale(${look ? 0.9 : 1.04})`, transitionDuration: "2400ms" }}>
+        {PERSONALITIES.map((p) => (
+          <figure key={p.name} className="m-0 overflow-hidden rounded-xl">
+            <div className="aspect-[4/5]"><Photo src={p.src} alt={p.name} className="grayscale-[30%]" /></div>
+            <figcaption className="mt-2 text-center text-[0.65rem] uppercase tracking-[0.18em] text-[#9bb8ca] sm:text-xs">{p.name}</figcaption>
           </figure>
         ))}
       </div>
-      <p className="mt-8 text-center font-display text-[clamp(1.8rem,4.4vw,4rem)] font-semibold tracking-[-0.03em] text-[#f4f2ec]">
+      <p className="mt-8 text-center font-display text-[clamp(1.6rem,3.8vw,3.4rem)] font-semibold tracking-[-0.03em] text-[#f4f2ec]">
         {look ? "Look at what they represent." : "Don’t get lost in the personalities."}
       </p>
     </div>
   );
 }
 
-type Beat = { title: string; caption: string; src?: string; contain?: boolean; note?: string; chips?: readonly string[] };
-
-function PhotoBeat({ beat }: { beat: Beat }) {
-  return (
-    <div className="pointer-events-none fixed inset-0 bg-[#07101a]">
-      {beat.src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={beat.src} alt={beat.caption} className={`absolute inset-0 h-full w-full ${beat.contain ? "object-contain p-[6vh] pl-[38vw]" : "object-cover"}`} />
-      ) : null}
-      <div className={`absolute inset-0 ${beat.src && !beat.contain ? "bg-[linear-gradient(90deg,rgba(7,16,26,.88),rgba(7,16,26,.25)_55%,rgba(7,16,26,.1))]" : ""}`} />
-      <div className="absolute left-6 top-1/2 max-w-[36rem] -translate-y-1/2 sm:left-12">
-        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-xs">Technological power</p>
-        <p className="mt-3 font-display text-[clamp(2.4rem,5.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[#f4f2ec]">{beat.title}</p>
-        <p className="mt-4 text-base leading-snug text-[#dbe6ec] sm:text-xl">{beat.caption}</p>
-        {beat.chips ? (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {beat.chips.map((chip) => <span key={chip} className="rounded-full border border-[#9beaff]/40 bg-[#9beaff]/10 px-4 py-1.5 text-sm font-semibold tracking-[0.04em] text-[#e8f6fb]">{chip}</span>)}
-          </div>
-        ) : null}
-        {beat.note ? <p className="mt-3 text-[0.65rem] uppercase tracking-[0.2em] text-white/45">{beat.note}</p> : null}
-      </div>
-    </div>
-  );
-}
-
-/** Beats over Colin's c11a, keyed by the original word starts. */
-const TECH_BEATS: readonly { from: number; to: number; beat: Beat }[] = [
-  { from: paced(8.02), to: paced(9.12), beat: { title: "Military", caption: "A robotic quadruped (Ghost Robotics Vision 60) on patrol at Barksdale Air Force Base.", src: "/tech-power/robot-dog.webp", note: "Photo: U.S. Air Force · public domain" } },
-  { from: paced(9.12), to: paced(10.82), beat: { title: "Geopolitical", caption: "Palantir’s Maven Smart System — AI-driven targeting and battlefield awareness, in use across the U.S. military.", src: "/tech-power/maven.webp", note: "Photo: U.S. Army (soldier working in Maven) · public domain" } },
-  { from: paced(19.22), to: paced(20.82), beat: { title: "Artificial intelligence", caption: "The companies racing to build frontier AI.", chips: ["OpenAI", "Google DeepMind", "Anthropic", "xAI", "Meta", "Microsoft", "NVIDIA"] } },
-  { from: paced(20.82), to: paced(21.82), beat: { title: "Robotics", caption: "Tesla Optimus — a human-sized, bipedal robot for unsafe, repetitive and everyday tasks in factories and homes.", src: "/tech-power/optimus.webp", contain: true, note: "Photo: Sikander · CC BY-SA 4.0" } },
-  { from: paced(21.82), to: paced(23.34) - 0.8, beat: { title: "Advanced manufacturing", caption: "Tesla’s “unboxed” process — a vehicle built as parallel sub-assemblies, then joined at the end (Gigafactory Texas).", src: "/tech-power/gigafactory-texas.webp", note: "Photo: Larry D. Moore · CC BY 4.0" } },
-  { from: paced(23.34) - 0.8, to: paced(23.52), beat: { title: "Advanced manufacturing", caption: "Relativity Space — AI-driven, 3D-printed rockets (Terran R).", src: "/tech-power/terran-r.webp", contain: true, note: "Illustration: Osunpokeh · CC BY-SA 4.0" } },
-  { from: paced(23.52), to: paced(24.32), beat: { title: "Energy", caption: "X-energy — TRISO-X fuel pebbles, the fuel for the Xe-100 four-pack advanced reactor.", src: "/tech-power/triso-particle.webp", contain: true, note: "Image: TRISO fuel particle, U.S. Department of Energy · public domain" } },
-  { from: paced(24.32), to: paced(25.9), beat: { title: "Digital infrastructure", caption: "xAI’s “Colossus” in Memphis — one of the world’s largest AI supercomputers. The cloud, made physical.", src: "/long-game/ai-at-scale.webp", note: "Illustrative image" } },
-];
-
-function AccelerateChain({ time }: { time: number }) {
-  const steps = [{ at: paced(28.12), text: "Remove barriers" }, { at: paced(29.58), text: "Mobilize capital" }, { at: paced(30.94), text: "Expand domestic capability" }];
-  return (
-    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6 text-center">
-      <p className="text-[0.75rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-sm">Then accelerate their development</p>
-      <div className="mt-8 flex flex-col items-center gap-4 lg:flex-row lg:gap-6">
-        {steps.map((s, i) => (
-          <div key={s.text} className={`flex items-center gap-4 transition-all duration-500 lg:gap-6 ${time >= s.at ? "opacity-100" : "translate-y-2 opacity-0"}`}>
-            {i > 0 ? <span aria-hidden="true" className="font-display text-4xl text-[#9beaff]">→</span> : null}
-            <span className="rounded-2xl border border-[#9beaff]/40 bg-[#9beaff]/[0.07] px-6 py-4 font-display text-[clamp(1.5rem,3vw,2.6rem)] font-semibold uppercase tracking-[0.02em] text-[#f4f2ec]">{s.text}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function GovernmentIndustry({ time }: { time: number }) {
-  const together = time >= paced(35.24);
-  return (
-    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6 text-center">
-      <div className="relative flex items-center justify-center">
-        {(["Government", "Industry"] as const).map((label, i) => (
-          <div key={label} className={`flex h-44 w-44 items-center ${i === 0 ? "justify-start pl-6 sm:pl-8" : "justify-end pr-6 sm:pr-8"} rounded-full border-2 border-[#9beaff]/60 bg-[#9beaff]/10 font-display text-base font-semibold uppercase tracking-[0.1em] text-[#f4f2ec] transition-transform duration-[1400ms] ease-out sm:h-56 sm:w-56 sm:text-xl`} style={{ transform: `translateX(${(i === 0 ? 1 : -1) * (together ? 2.8 : -3)}rem)`, mixBlendMode: "screen" }}>
-            {label}
-          </div>
-        ))}
-      </div>
-      <p className="mt-10 font-display text-[clamp(1.4rem,3vw,2.6rem)] tracking-[-0.02em] text-[#f4f2ec]">Bring government and industry together—<span className="text-[#9beaff]">to move faster.</span></p>
-      <figure className={`mt-6 flex items-center gap-3 transition-opacity duration-700 ${together ? "opacity-100" : "opacity-0"}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/tech-power/white-house-dell.webp" alt="President Trump and Dell CEO Michael Dell at the White House" className="h-20 w-16 rounded-md object-cover" />
-        <figcaption className="max-w-xs text-left text-xs text-[#9bb8ca]">President Trump with Dell CEO Michael Dell at the White House, December 2, 2025 <span className="block uppercase tracking-[0.16em] text-white/40">Photo: The White House · public domain</span></figcaption>
-      </figure>
-    </div>
-  );
-}
-
-const ARCHITECTURE = [
-  { at: 5.42, title: "Donors", examples: "Mega-donors across the spectrum — e.g., George Soros, the Koch network, Michael Bloomberg, Elon Musk" },
-  { at: 6.22, title: "Foundations", examples: "Gates Foundation · Open Society Foundations · Ford Foundation · Bradley Foundation" },
-  { at: 7.28, title: "Advocacy organizations", examples: "ACLU · NRA · AARP · Heritage Action" },
-  { at: 8.72, title: "Political networks", examples: "ActBlue · WinRed · Americans for Prosperity · Turning Point USA" },
-  { at: 9.9, title: "Media", examples: "Cable news · national newspapers · X · podcasts" },
-  { at: 10.66, title: "Legal institutions", examples: "Federalist Society · American Constitution Society · the Supreme Court bar" },
-  { at: 11.9, title: "Private capital", examples: "BlackRock · Vanguard · Andreessen Horowitz · Founders Fund" },
-  { at: 12.92, title: "Competing centers of influence", examples: "Silicon Valley · Wall Street · Washington · Beijing" },
+const DIMENSIONS = [
+  { at: paced(7.02), label: "Economic", src: "/tech-power/economic-colossus.webp", alt: "Rows of GPU servers inside xAI’s Colossus supercomputer" },
+  { at: paced(7.94), label: "Military", src: "/tech-power/military-fury.webp", alt: "Anduril Fury autonomous combat aircraft" },
+  { at: paced(9.1), label: "Geopolitical", src: "/tech-power/geopolitical-euv.webp", alt: "ASML lithography machine in a semiconductor cleanroom" },
 ] as const;
 
-function Architecture({ time }: { time: number }) {
-  const lit = ARCHITECTURE.filter((a) => time >= a.at).length;
+/** 02 — a left-to-right triptych, one panel per keyword, held through "Across their different ambitions…". */
+function Triptych({ time }: { time: number }) {
+  const pattern = time >= paced(10.82);
   return (
-    <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-5 sm:px-10">
-      <p className="text-center text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-xs">Behind public policy sits another architecture</p>
-      <ul className="mt-6 grid w-full max-w-6xl list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
-        {ARCHITECTURE.map((a, i) => (
-          <li key={a.title} className={`rounded-2xl border px-4 py-4 transition-all duration-500 ${i < lit ? "border-[#9beaff]/40 bg-[#9beaff]/[0.07] opacity-100" : "translate-y-2 border-transparent opacity-0"} ${i === lit - 1 ? "ring-1 ring-[#9beaff]/70" : ""}`}>
-            <p className="font-display text-[clamp(1.05rem,1.6vw,1.4rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{a.title}</p>
-            <p className="mt-2 text-sm leading-snug text-[#b9ccd8]">{a.examples}</p>
-          </li>
+    <div className={`${BG} flex flex-col items-center justify-center px-5 sm:px-10`}>
+      <p className={`${EYEBROW} text-center`}>Technology is becoming one of the defining sources of power</p>
+      <div className={`mt-6 grid w-full max-w-6xl grid-cols-3 gap-3 transition-opacity duration-700 sm:gap-4 ${pattern ? "opacity-30" : ""}`}>
+        {DIMENSIONS.map((d) => (
+          <figure key={d.label} className={`relative m-0 aspect-[4/5] overflow-hidden rounded-2xl transition-all duration-700 ${shown(time >= d.at)}`}>
+            <Photo src={d.src} alt={d.alt} />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(7,16,26,.9))]" />
+            <figcaption className="absolute bottom-4 left-0 right-0 text-center font-display text-[clamp(1.3rem,2.8vw,2.6rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{d.label}</figcaption>
+          </figure>
         ))}
-      </ul>
-      <p className="mt-4 text-center text-[0.65rem] uppercase tracking-[0.2em] text-white/40">Illustrative examples from across the political spectrum</p>
+      </div>
+      {pattern ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+          <p className={EYEBROW}>Across their different ambitions, one pattern emerges</p>
+          <p className="mt-5 max-w-5xl font-display text-[clamp(2rem,4.6vw,4.2rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-[#f4f2ec]">An effort to build technologies with the potential to shape the next century.</p>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-/** Slide 8 — Technological Power (VF_Pres_11.30.26). */
+const PILLARS = [
+  { at: paced(19.22), label: "Artificial intelligence", src: "/tech-power/pillar-ai.webp", detail: "OpenAI · Anthropic · xAI · Google DeepMind · Meta AI" },
+  { at: paced(20.82), label: "Robotics", src: "/tech-power/pillar-robotics.webp", detail: "Figure AI humanoid at BMW · Tesla Optimus · Boston Dynamics" },
+  { at: paced(21.82), label: "Advanced manufacturing", src: "/tech-power/pillar-manufacturing.webp", detail: "SpaceX Starbase · Anduril Arsenal-1 · TSMC", note: "Illustrative image" },
+  { at: paced(23.52), label: "Energy", src: "/tech-power/pillar-energy.webp", detail: "Grid-scale batteries · turbines · advanced nuclear" },
+  { at: paced(24.32), label: "Digital infrastructure", src: "/tech-power/pillar-infrastructure.webp", detail: "Hyperscale data centers · NVIDIA GPUs · Starlink", note: "Illustrative image" },
+] as const;
+
+const ACCELERATE = [
+  { at: paced(25.9), text: "Accelerate development" },
+  { at: paced(28.12), text: "Remove barriers" },
+  { at: paced(29.58), text: "Mobilize capital" },
+  { at: paced(30.94), text: "Expand domestic capability" },
+] as const;
+
+/** 03–04 — five equal panels, one per beat; then dimmed under one overlay at a time. */
+function Pillars({ time }: { time: number }) {
+  const overlay = [...ACCELERATE].reverse().find((a) => time >= a.at);
+  return (
+    <div className={`${BG} flex items-center justify-center px-4 sm:px-8`}>
+      <div className={`grid w-full max-w-7xl grid-cols-5 gap-2 transition-opacity duration-700 sm:gap-3 ${overlay ? "opacity-25" : ""}`}>
+        {PILLARS.map((p) => (
+          <figure key={p.label} className={`relative m-0 aspect-[9/16] max-h-[78vh] overflow-hidden rounded-2xl transition-all duration-700 ${shown(time >= p.at)}`}>
+            <Photo src={p.src} alt={p.label} />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(7,16,26,.92))]" />
+            <figcaption className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
+              <p className="font-display text-[clamp(0.95rem,1.7vw,1.55rem)] font-semibold uppercase leading-tight tracking-[0.02em] text-[#f4f2ec]">{p.label}</p>
+              <p className="mt-1.5 text-[0.62rem] leading-snug text-[#b9ccd8] sm:text-xs">{p.detail}</p>
+              {"note" in p ? <p className="mt-1 text-[0.55rem] uppercase tracking-[0.18em] text-white/45">{p.note}</p> : null}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {overlay ? (
+        <p key={overlay.text} className="absolute max-w-5xl px-6 text-center font-display text-[clamp(2.4rem,6vw,5.4rem)] font-semibold uppercase leading-[0.98] tracking-[-0.02em] text-[#f4f2ec]">{overlay.text}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** 05 — separate government and industry tracks that converge on "together". */
+function GovernmentIndustry({ time }: { time: number }) {
+  const together = time >= paced(35.24);
+  const tracks = [
+    { label: "Government", src: "/tech-power/gov-pentagon.webp", alt: "The Pentagon at dusk" },
+    { label: "Industry", src: "/tech-power/industry-starbase.webp", alt: "SpaceX Starbase, Texas" },
+  ] as const;
+  return (
+    <div className={`${BG} flex flex-col items-center justify-center px-5`}>
+      <p className={EYEBROW}>And increasingly</p>
+      <div className="relative mt-6 flex w-full max-w-6xl items-center justify-center">
+        {tracks.map((t, i) => (
+          <figure key={t.label} className="relative m-0 aspect-[4/3] w-1/2 overflow-hidden rounded-2xl transition-transform duration-[1400ms] ease-out" style={{ transform: `translateX(${together ? (i === 0 ? 12 : -12) : (i === 0 ? -2 : 2)}%)`, zIndex: i, opacity: together && i === 1 ? 0.82 : 1 }}>
+            <Photo src={t.src} alt={t.alt} />
+            <div className="absolute inset-0 bg-[rgba(7,16,26,.35)]" />
+            <figcaption className={`absolute top-4 ${i === 0 ? "left-5" : "right-5"} font-display text-[clamp(1.2rem,2.4vw,2.2rem)] font-semibold uppercase tracking-[0.06em] text-[#f4f2ec] transition-opacity duration-700 ${together ? "opacity-0" : ""}`}>{t.label}</figcaption>
+          </figure>
+        ))}
+        <p className={`absolute z-10 rounded-xl bg-[#07101a]/80 px-6 py-3 font-display text-[clamp(1.6rem,3.6vw,3.2rem)] font-semibold uppercase tracking-[0.02em] text-[#9beaff] transition-all duration-700 ${shown(together)}`}>Accelerated capability</p>
+      </div>
+      <p className="mt-6 font-display text-[clamp(1.2rem,2.4vw,2rem)] tracking-[-0.02em] text-[#f4f2ec]">Bring government and industry together—<span className="text-[#9beaff]">to move faster.</span></p>
+      <p className="mt-3 text-[0.6rem] uppercase tracking-[0.2em] text-white/40">Illustrative images</p>
+    </div>
+  );
+}
+
+/** 06 — the national-power statement over a dark industrial aerial. */
+function NationalPower({ time }: { time: number }) {
+  const strategy = time >= paced(40.3);
+  return (
+    <div className={`${BG} flex flex-col items-center justify-center px-6 text-center`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/tech-power/industry-starbase.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(7,16,26,.55),rgba(7,16,26,.95))]" />
+      <p className={`relative font-display text-[clamp(1.4rem,3vw,2.6rem)] tracking-[-0.02em] transition-colors duration-700 ${strategy ? "text-[#9bb8ca]" : "text-[#f4f2ec]"}`}>This is more than technological progress.</p>
+      <p className={`relative mt-6 max-w-6xl font-display text-[clamp(3rem,8.5vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#f4f2ec] transition-all duration-700 ${shown(strategy)}`}>It is a strategy for national power.</p>
+    </div>
+  );
+}
+
+const PARADOX = [
+  { at: 2.68, label: "Technology", src: "/tech-power/pillar-ai.webp" },
+  { at: 4.62, label: "Capital", src: "/tech-power/inf-capital.webp" },
+  { at: 6.2, label: "Talent", src: "/tech-power/geopolitical-euv.webp" },
+  { at: 7.84, label: "Institutions", src: "/tech-power/gov-pentagon.webp" },
+] as const;
+
+/** 07–09 — the harder question, the four "exists" panels, the question itself, then the silent card. */
+function HarderQuestion({ time }: { time: number }) {
+  if (time < 2.6) {
+    return <div className={`${BG} flex items-center justify-center px-6 text-center`}><p className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-semibold tracking-[-0.03em] text-[#f4f2ec]">And that leads to a harder question.</p></div>;
+  }
+  if (time < 11.55) {
+    return (
+      <div className={`${BG} flex items-center justify-center px-5 sm:px-10`}>
+        <div className="grid w-full max-w-6xl grid-cols-4 gap-3 sm:gap-4">
+          {PARADOX.map((p) => (
+            <figure key={p.label} className={`relative m-0 aspect-[3/4] overflow-hidden rounded-2xl transition-all duration-700 ${shown(time >= p.at)}`}>
+              <Photo src={p.src} alt={p.label} className="grayscale-[40%]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(7,16,26,.92))]" />
+              <figcaption className="absolute bottom-4 left-0 right-0 text-center">
+                <p className="font-display text-[clamp(1.2rem,2.4vw,2.2rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{p.label}</p>
+                <p className="text-xs uppercase tracking-[0.24em] text-[#9beaff]">exists</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (time < 14.9) {
+    return <div className={`${BG} flex items-center justify-center px-6 text-center`}><p className="max-w-5xl font-display text-[clamp(2.2rem,5.4vw,4.8rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-[#f4f2ec]">Why is changing the system itself still so difficult?</p></div>;
+  }
+  return (
+    <div className={`${BG} flex items-center justify-center px-6 text-center`}>
+      <NetworkField time={time - 14.9} />
+      <p className="relative font-display text-[clamp(2.4rem,6.4vw,5.8rem)] font-semibold uppercase tracking-[-0.02em] text-[#f4f2ec]">The power of networks</p>
+    </div>
+  );
+}
+
+const INFLUENCE = [
+  { at: 10.58, title: "Donors", src: "/tech-power/inf-board.webp", examples: "e.g. George Soros · the Koch network · Michael Bloomberg · Elon Musk" },
+  { at: 11.34, title: "Foundations", src: "/tech-power/inf-board.webp", examples: "Gates · Open Society · Ford · Bradley" },
+  { at: 12.5, title: "Advocacy organizations", src: "/tech-power/inf-hearing.webp", examples: "ACLU · NRA · AARP · Heritage Action" },
+  { at: 14.1, title: "Political networks", src: "/tech-power/inf-hearing.webp", examples: "ActBlue · WinRed · Americans for Prosperity · Turning Point USA" },
+  { at: 15.46, title: "Media", src: "/tech-power/inf-newsroom.webp", examples: "Cable news · national newspapers · X · podcasts" },
+  { at: 16.34, title: "Legal institutions", src: "/tech-power/inf-court.webp", examples: "Federalist Society · American Constitution Society" },
+  { at: 17.76, title: "Private capital", src: "/tech-power/inf-capital.webp", examples: "BlackRock · Vanguard · Andreessen Horowitz · Founders Fund" },
+  { at: 18.94, title: "Competing centers of influence", examples: "Silicon Valley · Wall Street · Washington · Beijing" },
+] as const;
+
+/** 10–11 — one evolving network around public policy, one node per beat. */
+function InfluenceNetwork({ time }: { time: number }) {
+  return (
+    <div className={`${BG} overflow-hidden`}>
+      <NetworkField time={time - 7.8} dim />
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        {INFLUENCE.map((n, i) => {
+          const a = (i / INFLUENCE.length) * Math.PI * 2 - Math.PI / 2;
+          return <line key={n.title} x1="50" y1="50" x2={50 + Math.cos(a) * 36} y2={50 + Math.sin(a) * 36} stroke="#9beaff" strokeWidth="0.12" style={{ opacity: time >= n.at ? 0.55 : 0, transition: "opacity .5s" }} />;
+        })}
+      </svg>
+      <div className="absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#9beaff]/60 bg-[#07101a] text-center sm:h-44 sm:w-44">
+        <p className="text-[0.6rem] uppercase tracking-[0.24em] text-[#9beaff]">An architecture of</p>
+        <p className="font-display text-xl font-semibold uppercase text-[#f4f2ec] sm:text-2xl">Influence</p>
+        <p className="mt-1 text-[0.6rem] uppercase tracking-[0.2em] text-[#9bb8ca]">behind public policy</p>
+      </div>
+      {INFLUENCE.map((n, i) => {
+        const a = (i / INFLUENCE.length) * Math.PI * 2 - Math.PI / 2;
+        const on = time >= n.at;
+        const current = on && !INFLUENCE[i + 1]?.at ? time < n.at + 1.2 : on && time < INFLUENCE[i + 1].at;
+        return (
+          <div key={n.title} className={`absolute flex w-[15rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center transition-all duration-500 ${on ? "opacity-100" : "scale-90 opacity-0"}`} style={{ left: `${50 + Math.cos(a) * 36}%`, top: `${50 + Math.sin(a) * 36}%` }}>
+            <div className={`h-16 w-16 overflow-hidden rounded-full border-2 bg-[#0d1c2a] sm:h-20 sm:w-20 ${current ? "border-[#9beaff]" : "border-[#9beaff]/40"}`}>
+              {"src" in n ? <Photo src={n.src} alt="" /> : <div className="flex h-full w-full items-center justify-center font-display text-2xl text-[#9beaff]">◎</div>}
+            </div>
+            <p className="mt-1.5 font-display text-[clamp(0.85rem,1.3vw,1.15rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{n.title}</p>
+            <p className="text-[0.62rem] leading-snug text-[#9bb8ca] sm:text-[0.7rem]">{n.examples}</p>
+          </div>
+        );
+      })}
+      <p className="absolute bottom-4 left-0 right-0 text-center text-[0.6rem] uppercase tracking-[0.2em] text-white/40">Illustrative examples from across the political spectrum · not a single coordinated agenda</p>
+    </div>
+  );
+}
+
+const REALITY = [
+  { at: 25.4, text: "Funded" },
+  { at: 26.58, text: "Permitted" },
+  { at: 27.82, text: "Adopted" },
+  { at: 30.1, text: "Institutionalized" },
+] as const;
+
+/** 12 — from what is possible to what becomes reality. */
+function PossibleToReality({ time }: { time: number }) {
+  const networks = time >= 23.8;
+  return (
+    <div className={`${BG} flex flex-col items-center justify-center px-6 text-center`}>
+      <div className="flex w-full max-w-6xl flex-col items-center gap-6 lg:flex-row lg:items-stretch lg:justify-center">
+        <div className="flex min-w-[16rem] flex-col justify-center rounded-2xl border border-white/15 bg-white/[0.03] px-8 py-6">
+          <p className="font-display text-[clamp(1.6rem,3vw,2.6rem)] font-semibold uppercase text-[#f4f2ec]">Technology</p>
+          <p className="mt-1 text-sm uppercase tracking-[0.22em] text-[#9bb8ca]">What is possible</p>
+        </div>
+        <span aria-hidden="true" className={`self-center font-display text-5xl text-[#9beaff] transition-opacity duration-500 ${networks ? "opacity-100" : "opacity-0"}`}>→</span>
+        <div className={`flex min-w-[16rem] flex-col justify-center rounded-2xl border border-[#9beaff]/50 bg-[#9beaff]/[0.07] px-8 py-6 transition-all duration-700 ${shown(networks)}`}>
+          <p className="font-display text-[clamp(1.6rem,3vw,2.6rem)] font-semibold uppercase text-[#f4f2ec]">Networks</p>
+          <p className="mt-1 text-sm uppercase tracking-[0.22em] text-[#9beaff]">What becomes reality</p>
+        </div>
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+        {REALITY.map((r, i) => (
+          <span key={r.text} className={`flex items-center gap-3 transition-all duration-500 sm:gap-5 ${shown(time >= r.at)}`}>
+            {i > 0 ? <span aria-hidden="true" className="text-2xl text-[#9beaff]/70">›</span> : null}
+            <span className={`font-display font-semibold uppercase tracking-[0.03em] text-[#f4f2ec] ${i === REALITY.length - 1 ? "text-[clamp(1.8rem,3.6vw,3.2rem)] text-[#9beaff]" : "text-[clamp(1.4rem,2.6vw,2.3rem)]"}`}>{r.text}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Slide 8 — Technological Power → The Network. */
 export function TechnologicalPowerCues() {
   const c11a = colinTrack("c11a");
+  const c11b1 = colinTrack("c11b1");
   const s11c = george("s11c");
-  const at = (from: number, to: number, render: (t: number) => ReactNode) => ({ src: c11a, from, to, render: (p: number) => render(from + p * (to - from)) });
+  const c11c = colinTrack("c11c");
+  const span = (src: string, from: number, to: number, render: (t: number) => ReactNode) => ({ src, from, to, render: (p: number) => render(from + p * (to - from)) });
   return (
     <VoiceoverCues
       cues={[
-        at(0.02, paced(4.06), (t) => <TechPeople time={t} />),
-        at(paced(4.06), paced(8.02), () => (
-          <CueStatement eyebrow="Technology is becoming one of the defining sources of">Economic— military— and geopolitical power.</CueStatement>
-        )),
-        ...TECH_BEATS.map(({ from, to, beat }) => at(from, to, () => <PhotoBeat beat={beat} />)),
-        at(paced(10.82), paced(19.22), () => (
-          <CueStatement eyebrow="Across their different ambitions, one pattern emerges">An effort to build technologies with the potential to shape the next century.</CueStatement>
-        )),
-        at(paced(25.9), paced(28.12), () => <Subtitles time={0} lines={[{ at: 0, text: "Then accelerate their development." }]} />),
-        at(paced(28.12), paced(32.98), (t) => <AccelerateChain time={t} />),
-        at(paced(32.98), paced(37.84), (t) => <GovernmentIndustry time={t} />),
-        at(paced(37.84), paced(40.3), () => <Subtitles time={0} lines={[{ at: 0, text: "This is more than technological progress." }]} />),
-        { src: c11a, from: paced(40.3), to: Number.POSITIVE_INFINITY, render: () => (
-          <div className="pointer-events-none fixed inset-0 flex flex-col items-center justify-center bg-[#07101a] px-6 text-center">
-            <p className="text-[0.75rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-sm">It is</p>
-            <p className="mt-4 max-w-6xl font-display text-[clamp(3rem,8.5vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#f4f2ec]">A strategy for national power.</p>
+        span(c11a, 0.02, paced(4.06), (t) => <Personalities time={t} />),
+        span(c11a, paced(4.06), paced(19.22), (t) => <Triptych time={t} />),
+        span(c11a, paced(19.22), paced(32.98), (t) => <Pillars time={t} />),
+        span(c11a, paced(32.98), paced(37.84), (t) => <GovernmentIndustry time={t} />),
+        { src: c11a, from: paced(37.84), to: Number.POSITIVE_INFINITY, render: () => <NationalPowerClock /> },
+        { src: c11b1, from: 0.02, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={c11b1} end={17.9}>{(t) => <HarderQuestion time={t} />}</TrackClock> },
+        { src: s11c, from: 0.02, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={s11c} end={33.52}>{(t) => (
+          t < 7.9 ? <Subtitles time={t} lines={[{ at: 0, text: "Because technology is only one layer of power." }, { at: 3.4, text: "Behind the decisions that shape public policy lies another architecture." }]} />
+            : t < 21.25 ? <InfluenceNetwork time={t} />
+              : <PossibleToReality time={t} />
+        )}</TrackClock> },
+        { src: c11c, from: 0.02, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={c11c} end={7.49}>{(t) => (
+          <div className={`${BG} flex flex-col items-center justify-center px-6 text-center`}>
+            <NetworkField time={t + 3} dim={t >= 3.55} />
+            {t < 3.55
+              ? <p className="relative font-display text-[clamp(1.8rem,4.2vw,3.8rem)] tracking-[-0.02em] text-[#f4f2ec]">Which brings us to another form of power.</p>
+              : <p className="relative font-display text-[clamp(3.4rem,10vw,9rem)] font-semibold uppercase leading-none tracking-[-0.04em] text-[#f4f2ec]">The network</p>}
           </div>
-        ) },
-        { src: s11c, from: 0.02, to: 5.3, render: (p) => (
-          <Subtitles time={0.02 + p * 5.28} lines={[
-            { at: 0, text: "Because technology is only one layer of power." },
-            { at: 2.69, text: "Behind public policy sits another architecture." },
-          ]} />
-        ) },
-        { src: s11c, from: 5.3, to: 14.75, render: (p) => <Architecture time={5.3 + p * 9.45} /> },
-        { src: s11c, from: 14.75, to: Number.POSITIVE_INFINITY, render: (p) => (
-          <Subtitles time={14.75 + p * 4} lines={[
-            { at: 14.75, text: "Technology may determine what is possible." },
-            { at: 17.01, text: "But networks can determine what becomes funded, permitted, adopted, and institutionalized." },
-          ]} />
-        ) },
-        // THE NETWORK holds as Colin says it (c11c ends with 3 seconds of silence).
-        { src: colinTrack("c11c"), from: 2.6, to: Number.POSITIVE_INFINITY, render: () => <CueStatement eyebrow="Another form of power">THE NETWORK</CueStatement> },
+        )}</TrackClock> },
       ]}
     />
   );
+}
+
+/** Seconds into the given track (its full length once it has ended), for beats that hold after the voice. */
+function TrackClock({ src, end, children }: { src: string; end: number; children: (time: number) => ReactNode }) {
+  const position = useVoiceoverPosition();
+  const time = position?.src === src ? Math.min(end, position.time) : end;
+  return <>{children(Number.isFinite(time) ? time : end)}</>;
+}
+
+function NationalPowerClock() {
+  return <TrackClock src="/voices/colin-2611/c11a.mp3" end={60}>{(t) => <NationalPower time={t} />}</TrackClock>;
 }
 
 /** Slide 7 (11.27.26) — OVERWHELMED, DISTRACTED, DIVIDED on screen as George says them (s07b). */
