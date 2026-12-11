@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { CueStatement, CueSteps, VoiceoverCues, useVoiceoverPosition } from "@/components/voiceover-cues";
+import { BlurHalo, PlexusField } from "@/components/plexus-field";
 
 /** Slide 3 — Colin Heaton's personal introduction (VF_Pres_11.08.26; photo, books and channels per 11.16–11.17.26). */
 export function ColinIntroSlide() {
@@ -324,25 +325,19 @@ const BG = "pointer-events-none fixed inset-0 bg-[#07101a]";
 const EYEBROW = "text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-[#9beaff] sm:text-xs";
 const shown = (on: boolean) => (on ? "opacity-100" : "translate-y-2 opacity-0");
 
+/** Text over the bottom of a photo, on a blurred strip that fades upward. Sizes follow the panel width. */
+function PhotoCaption({ children, align = "left" }: { children: ReactNode; align?: "left" | "center" }) {
+  return (
+    <figcaption className={`absolute inset-x-0 bottom-0 ${align === "center" ? "text-center" : ""}`}>
+      <div aria-hidden="true" className="absolute inset-0 -top-10 bg-[#07101a]/55 backdrop-blur-md [mask-image:linear-gradient(to_top,black_55%,transparent)]" />
+      <div className="relative px-[7cqw] pb-[7cqw] pt-2">{children}</div>
+    </figcaption>
+  );
+}
+
 function Photo({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} className={`h-full w-full object-cover ${className}`} />;
-}
-
-/** Points of light joined by thin lines — the backdrop for the network beats. */
-const NET_POINTS = [[8, 20], [22, 64], [31, 30], [44, 78], [50, 48], [58, 16], [67, 62], [79, 34], [90, 72], [15, 86], [86, 12], [38, 8], [72, 90], [94, 46]] as const;
-const NET_LINKS = [[0, 2], [2, 4], [1, 2], [1, 3], [3, 4], [4, 5], [4, 6], [5, 7], [6, 7], [6, 8], [7, 13], [8, 13], [1, 9], [3, 12], [6, 12], [5, 11], [2, 11], [7, 10], [0, 9]] as const;
-function NetworkField({ time, dim = false }: { time: number; dim?: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${dim ? "opacity-35" : "opacity-100"}`}>
-      {NET_LINKS.map(([a, b], i) => (
-        <line key={i} x1={NET_POINTS[a][0]} y1={NET_POINTS[a][1]} x2={NET_POINTS[b][0]} y2={NET_POINTS[b][1]} stroke="#9beaff" strokeWidth="0.08" style={{ opacity: Math.min(0.45, Math.max(0, (time - 0.3 - i * 0.07) * 0.9)), transition: "opacity .3s" }} />
-      ))}
-      {NET_POINTS.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="0.35" fill="#dff7ff" style={{ opacity: Math.min(1, Math.max(0, (time - i * 0.06) * 2)), transition: "opacity .3s" }} />
-      ))}
-    </svg>
-  );
 }
 
 const PERSONALITIES = [
@@ -384,12 +379,11 @@ function Triptych({ time }: { time: number }) {
   return (
     <div className={`${BG} flex flex-col items-center justify-center px-5 sm:px-10`}>
       <p className={`${EYEBROW} text-center`}>Technology is becoming one of the defining sources of power</p>
-      <div className={`mt-6 grid w-full max-w-6xl grid-cols-3 gap-3 transition-opacity duration-700 sm:gap-4 ${pattern ? "opacity-30" : ""}`}>
+      <div className={`mt-6 grid w-full max-w-6xl grid-cols-3 gap-3 transition-[opacity,filter] duration-700 sm:gap-4 ${pattern ? "opacity-35 blur-[6px]" : ""}`}>
         {DIMENSIONS.map((d) => (
-          <figure key={d.label} className={`relative m-0 aspect-[4/5] overflow-hidden rounded-2xl transition-all duration-700 ${shown(time >= d.at)}`}>
+          <figure key={d.label} className={`relative m-0 h-[min(62vh,48vw)] overflow-hidden rounded-2xl transition-all duration-700 [container-type:inline-size] ${shown(time >= d.at)}`}>
             <Photo src={d.src} alt={d.alt} />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(7,16,26,.9))]" />
-            <figcaption className="absolute bottom-4 left-0 right-0 text-center font-display text-[clamp(1.3rem,2.8vw,2.6rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{d.label}</figcaption>
+            <PhotoCaption align="center"><p className="font-display text-[clamp(0.8rem,10cqw,2.6rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{d.label}</p></PhotoCaption>
           </figure>
         ))}
       </div>
@@ -423,21 +417,20 @@ function Pillars({ time }: { time: number }) {
   const overlay = [...ACCELERATE].reverse().find((a) => time >= a.at);
   return (
     <div className={`${BG} flex items-center justify-center px-4 sm:px-8`}>
-      <div className={`grid w-full max-w-7xl grid-cols-5 gap-2 transition-opacity duration-700 sm:gap-3 ${overlay ? "opacity-25" : ""}`}>
+      <div className={`grid w-full max-w-7xl grid-cols-5 gap-2 transition-[opacity,filter] duration-700 sm:gap-3 ${overlay ? "opacity-30 blur-[6px]" : ""}`}>
         {PILLARS.map((p) => (
-          <figure key={p.label} className={`relative m-0 aspect-[9/16] max-h-[78vh] overflow-hidden rounded-2xl transition-all duration-700 ${shown(time >= p.at)}`}>
+          <figure key={p.label} className={`relative m-0 h-[min(70vh,56vw)] overflow-hidden rounded-2xl transition-all duration-700 [container-type:inline-size] ${shown(time >= p.at)}`}>
             <Photo src={p.src} alt={p.label} />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(7,16,26,.92))]" />
-            <figcaption className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-              <p className="font-display text-[clamp(0.95rem,1.7vw,1.55rem)] font-semibold uppercase leading-tight tracking-[0.02em] text-[#f4f2ec]">{p.label}</p>
-              <p className="mt-1.5 text-[0.62rem] leading-snug text-[#b9ccd8] sm:text-xs">{p.detail}</p>
-              {"note" in p ? <p className="mt-1 text-[0.55rem] uppercase tracking-[0.18em] text-white/45">{p.note}</p> : null}
-            </figcaption>
+            <PhotoCaption>
+              <p className="font-display text-[clamp(0.6rem,9cqw,1.45rem)] font-semibold uppercase leading-[1.08] tracking-[0.01em] text-[#f4f2ec] [overflow-wrap:anywhere]">{p.label}</p>
+              <p className="mt-[3cqw] text-[clamp(0.5rem,6cqw,0.82rem)] leading-snug text-[#c9d8e2]">{p.detail}</p>
+              {"note" in p ? <p className="mt-[2cqw] text-[clamp(0.45rem,4.6cqw,0.62rem)] uppercase tracking-[0.16em] text-white/50">{p.note}</p> : null}
+            </PhotoCaption>
           </figure>
         ))}
       </div>
       {overlay ? (
-        <p key={overlay.text} className="absolute max-w-5xl px-6 text-center font-display text-[clamp(2.4rem,6vw,5.4rem)] font-semibold uppercase leading-[0.98] tracking-[-0.02em] text-[#f4f2ec]">{overlay.text}</p>
+        <p key={overlay.text} className="absolute max-w-5xl px-6 text-center font-display text-[clamp(2rem,6vw,5.4rem)] font-semibold uppercase leading-[0.98] tracking-[-0.02em] text-[#f4f2ec] [text-shadow:0_2px_24px_rgba(7,16,26,.8)]">{overlay.text}</p>
       ) : null}
     </div>
   );
@@ -455,13 +448,13 @@ function GovernmentIndustry({ time }: { time: number }) {
       <p className={EYEBROW}>And increasingly</p>
       <div className="relative mt-6 flex w-full max-w-6xl items-center justify-center">
         {tracks.map((t, i) => (
-          <figure key={t.label} className="relative m-0 aspect-[4/3] w-1/2 overflow-hidden rounded-2xl transition-transform duration-[1400ms] ease-out" style={{ transform: `translateX(${together ? (i === 0 ? 12 : -12) : (i === 0 ? -2 : 2)}%)`, zIndex: i, opacity: together && i === 1 ? 0.82 : 1 }}>
+          <figure key={t.label} className={`relative m-0 h-[min(52vh,36vw)] w-1/2 overflow-hidden rounded-2xl transition-[transform,filter] duration-[1400ms] ease-out ${together ? "blur-[3px]" : ""}`} style={{ transform: `translateX(${together ? (i === 0 ? 12 : -12) : (i === 0 ? -2 : 2)}%)`, zIndex: i, opacity: together && i === 1 ? 0.82 : 1 }}>
             <Photo src={t.src} alt={t.alt} />
             <div className="absolute inset-0 bg-[rgba(7,16,26,.35)]" />
-            <figcaption className={`absolute top-4 ${i === 0 ? "left-5" : "right-5"} font-display text-[clamp(1.2rem,2.4vw,2.2rem)] font-semibold uppercase tracking-[0.06em] text-[#f4f2ec] transition-opacity duration-700 ${together ? "opacity-0" : ""}`}>{t.label}</figcaption>
+            <figcaption className={`absolute top-4 ${i === 0 ? "left-5" : "right-5"} rounded-lg bg-[#07101a]/45 px-3 py-1 backdrop-blur-md font-display text-[clamp(1.2rem,2.4vw,2.2rem)] font-semibold uppercase tracking-[0.06em] text-[#f4f2ec] transition-opacity duration-700 ${together ? "opacity-0" : ""}`}>{t.label}</figcaption>
           </figure>
         ))}
-        <p className={`absolute z-10 rounded-xl bg-[#07101a]/80 px-6 py-3 font-display text-[clamp(1.6rem,3.6vw,3.2rem)] font-semibold uppercase tracking-[0.02em] text-[#9beaff] transition-all duration-700 ${shown(together)}`}>Accelerated capability</p>
+        <p className={`absolute z-10 rounded-xl border border-[#9beaff]/30 bg-[#07101a]/50 px-6 py-3 backdrop-blur-md font-display text-[clamp(1.6rem,3.6vw,3.2rem)] font-semibold uppercase tracking-[0.02em] text-[#9beaff] transition-all duration-700 ${shown(together)}`}>Accelerated capability</p>
       </div>
       <p className="mt-6 font-display text-[clamp(1.2rem,2.4vw,2rem)] tracking-[-0.02em] text-[#f4f2ec]">Bring government and industry together—<span className="text-[#9beaff]">to move faster.</span></p>
       <p className="mt-3 text-[0.6rem] uppercase tracking-[0.2em] text-white/40">Illustrative images</p>
@@ -475,7 +468,7 @@ function NationalPower({ time }: { time: number }) {
   return (
     <div className={`${BG} flex flex-col items-center justify-center px-6 text-center`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/tech-power/industry-starbase.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+      <img src="/tech-power/industry-starbase.webp" alt="" className="absolute inset-0 h-full w-full scale-105 object-cover opacity-25 blur-[5px]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(7,16,26,.55),rgba(7,16,26,.95))]" />
       <p className={`relative font-display text-[clamp(1.4rem,3vw,2.6rem)] tracking-[-0.02em] transition-colors duration-700 ${strategy ? "text-[#9bb8ca]" : "text-[#f4f2ec]"}`}>This is more than technological progress.</p>
       <p className={`relative mt-6 max-w-6xl font-display text-[clamp(3rem,8.5vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#f4f2ec] transition-all duration-700 ${shown(strategy)}`}>It is a strategy for national power.</p>
@@ -500,13 +493,12 @@ function HarderQuestion({ time }: { time: number }) {
       <div className={`${BG} flex items-center justify-center px-5 sm:px-10`}>
         <div className="grid w-full max-w-6xl grid-cols-4 gap-3 sm:gap-4">
           {PARADOX.map((p) => (
-            <figure key={p.label} className={`relative m-0 aspect-[3/4] overflow-hidden rounded-2xl transition-all duration-700 ${shown(time >= p.at)}`}>
+            <figure key={p.label} className={`relative m-0 h-[min(60vh,40vw)] overflow-hidden rounded-2xl transition-all duration-700 [container-type:inline-size] ${shown(time >= p.at)}`}>
               <Photo src={p.src} alt={p.label} className="grayscale-[40%]" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(7,16,26,.92))]" />
-              <figcaption className="absolute bottom-4 left-0 right-0 text-center">
-                <p className="font-display text-[clamp(1.2rem,2.4vw,2.2rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{p.label}</p>
-                <p className="text-xs uppercase tracking-[0.24em] text-[#9beaff]">exists</p>
-              </figcaption>
+              <PhotoCaption align="center">
+                <p className="font-display text-[clamp(0.7rem,10cqw,2.2rem)] font-semibold uppercase tracking-[0.03em] text-[#f4f2ec]">{p.label}</p>
+                <p className="text-[clamp(0.5rem,5cqw,0.75rem)] uppercase tracking-[0.24em] text-[#9beaff]">exists</p>
+              </PhotoCaption>
             </figure>
           ))}
         </div>
@@ -518,8 +510,8 @@ function HarderQuestion({ time }: { time: number }) {
   }
   return (
     <div className={`${BG} flex items-center justify-center px-6 text-center`}>
-      <NetworkField time={time - 14.9} />
-      <p className="relative font-display text-[clamp(2.4rem,6.4vw,5.8rem)] font-semibold uppercase tracking-[-0.02em] text-[#f4f2ec]">The power of networks</p>
+      <PlexusField />
+      <BlurHalo><p className="font-display text-[clamp(2.2rem,6.4vw,5.8rem)] font-semibold uppercase tracking-[-0.02em] text-[#f4f2ec]">The power of networks</p></BlurHalo>
     </div>
   );
 }
@@ -539,29 +531,31 @@ const INFLUENCE = [
 function InfluenceNetwork({ time }: { time: number }) {
   return (
     <div className={`${BG} overflow-hidden`}>
-      <NetworkField time={time - 7.8} dim />
+      <PlexusField density={0.8} dim />
       <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         {INFLUENCE.map((n, i) => {
           const a = (i / INFLUENCE.length) * Math.PI * 2 - Math.PI / 2;
           return <line key={n.title} x1="50" y1="50" x2={50 + Math.cos(a) * 36} y2={50 + Math.sin(a) * 36} stroke="#9beaff" strokeWidth="0.12" style={{ opacity: time >= n.at ? 0.55 : 0, transition: "opacity .5s" }} />;
         })}
       </svg>
-      <div className="absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#9beaff]/60 bg-[#07101a] text-center sm:h-44 sm:w-44">
-        <p className="text-[0.6rem] uppercase tracking-[0.24em] text-[#9beaff]">An architecture of</p>
-        <p className="font-display text-xl font-semibold uppercase text-[#f4f2ec] sm:text-2xl">Influence</p>
-        <p className="mt-1 text-[0.6rem] uppercase tracking-[0.2em] text-[#9bb8ca]">behind public policy</p>
+      <div className="absolute left-1/2 top-1/2 flex h-[min(11rem,17vw)] w-[min(11rem,17vw)] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#9beaff]/60 bg-[#07101a]/70 px-3 text-center shadow-[0_0_60px_rgba(155,234,255,.18)] backdrop-blur-md">
+        <p className="text-[clamp(0.4rem,1.05vw,0.65rem)] uppercase tracking-[0.18em] text-[#9beaff]">An architecture of</p>
+        <p className="font-display text-[clamp(0.95rem,2.3vw,1.6rem)] font-semibold uppercase leading-tight text-[#f4f2ec]">Influence</p>
+        <p className="mt-1 text-[clamp(0.38rem,0.95vw,0.6rem)] uppercase tracking-[0.16em] text-[#9bb8ca]">behind public policy</p>
       </div>
       {INFLUENCE.map((n, i) => {
         const a = (i / INFLUENCE.length) * Math.PI * 2 - Math.PI / 2;
         const on = time >= n.at;
         const current = on && !INFLUENCE[i + 1]?.at ? time < n.at + 1.2 : on && time < INFLUENCE[i + 1].at;
         return (
-          <div key={n.title} className={`absolute flex w-[15rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center transition-all duration-500 ${on ? "opacity-100" : "scale-90 opacity-0"}`} style={{ left: `${50 + Math.cos(a) * 36}%`, top: `${50 + Math.sin(a) * 36}%` }}>
-            <div className={`h-16 w-16 overflow-hidden rounded-full border-2 bg-[#0d1c2a] sm:h-20 sm:w-20 ${current ? "border-[#9beaff]" : "border-[#9beaff]/40"}`}>
+          <div key={n.title} className={`absolute flex w-[min(15rem,21vw)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center transition-all duration-500 ${on ? "opacity-100" : "scale-90 opacity-0"}`} style={{ left: `${50 + Math.cos(a) * 36}%`, top: `${50 + Math.sin(a) * 36}%` }}>
+            <div className={`h-[min(5rem,6.5vw)] w-[min(5rem,6.5vw)] overflow-hidden rounded-full border-2 bg-[#0d1c2a] ${current ? "border-[#9beaff]" : "border-[#9beaff]/40"}`}>
               {"src" in n ? <Photo src={n.src} alt="" /> : <div className="flex h-full w-full items-center justify-center font-display text-2xl text-[#9beaff]">◎</div>}
             </div>
-            <p className="mt-1.5 font-display text-[clamp(0.85rem,1.3vw,1.15rem)] font-semibold uppercase tracking-[0.04em] text-[#f4f2ec]">{n.title}</p>
-            <p className="text-[0.62rem] leading-snug text-[#9bb8ca] sm:text-[0.7rem]">{n.examples}</p>
+            <div className="mt-1.5 rounded-lg bg-[#07101a]/55 px-2 py-1 backdrop-blur-md">
+              <p className="font-display text-[clamp(0.62rem,1.3vw,1.15rem)] font-semibold uppercase leading-tight tracking-[0.03em] text-[#f4f2ec]">{n.title}</p>
+              <p className="text-[clamp(0.5rem,0.85vw,0.7rem)] leading-snug text-[#9bb8ca]">{n.examples}</p>
+            </div>
           </div>
         );
       })}
@@ -615,23 +609,25 @@ export function TechnologicalPowerCues() {
   return (
     <VoiceoverCues
       cues={[
-        span(c11a, 0.02, paced(4.06), (t) => <Personalities time={t} />),
+        span(c11a, 0, paced(4.06), (t) => <Personalities time={t} />),
         span(c11a, paced(4.06), paced(19.22), (t) => <Triptych time={t} />),
         span(c11a, paced(19.22), paced(32.98), (t) => <Pillars time={t} />),
         span(c11a, paced(32.98), paced(37.84), (t) => <GovernmentIndustry time={t} />),
         { src: c11a, from: paced(37.84), to: Number.POSITIVE_INFINITY, render: () => <NationalPowerClock /> },
-        { src: c11b1, from: 0.02, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={c11b1} end={17.9}>{(t) => <HarderQuestion time={t} />}</TrackClock> },
-        { src: s11c, from: 0.02, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={s11c} end={33.52}>{(t) => (
+        { src: c11b1, from: 0, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={c11b1} end={17.9}>{(t) => <HarderQuestion time={t} />}</TrackClock> },
+        { src: s11c, from: 0, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={s11c} end={33.52}>{(t) => (
           t < 7.9 ? <Subtitles time={t} lines={[{ at: 0, text: "Because technology is only one layer of power." }, { at: 3.4, text: "Behind the decisions that shape public policy lies another architecture." }]} />
             : t < 21.25 ? <InfluenceNetwork time={t} />
               : <PossibleToReality time={t} />
         )}</TrackClock> },
-        { src: c11c, from: 0.02, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={c11c} end={7.49}>{(t) => (
+        { src: c11c, from: 0, to: Number.POSITIVE_INFINITY, render: () => <TrackClock src={c11c} end={7.49}>{(t) => (
           <div className={`${BG} flex flex-col items-center justify-center px-6 text-center`}>
-            <NetworkField time={t + 3} dim={t >= 3.55} />
-            {t < 3.55
-              ? <p className="relative font-display text-[clamp(1.8rem,4.2vw,3.8rem)] tracking-[-0.02em] text-[#f4f2ec]">Which brings us to another form of power.</p>
-              : <p className="relative font-display text-[clamp(3.4rem,10vw,9rem)] font-semibold uppercase leading-none tracking-[-0.04em] text-[#f4f2ec]">The network</p>}
+            <PlexusField dim={t >= 3.55} />
+            <BlurHalo>
+              {t < 3.55
+                ? <p className="font-display text-[clamp(1.6rem,4.2vw,3.8rem)] tracking-[-0.02em] text-[#f4f2ec]">Which brings us to another form of power.</p>
+                : <p className="font-display text-[clamp(3rem,10vw,9rem)] font-semibold uppercase leading-none tracking-[-0.04em] text-[#f4f2ec]">The network</p>}
+            </BlurHalo>
           </div>
         )}</TrackClock> },
       ]}
