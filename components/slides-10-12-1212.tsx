@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { BlurHalo, PlexusField } from "@/components/plexus-field";
 import { getRecordedCaption, VoiceoverCaption } from "@/components/voiceover-captions";
 import { useVoiceoverPosition } from "@/components/voiceover-cues";
+import { COMPONENTS, EV, FORCES, HUMAN, INFRA, MOVEMENT, QUESTION_AT, REPRESENTATION, VOTES_QUESTION_AT, VOTING, clamp01, runs, shotOpacity, type Shot } from "@/lib/slides-10-12-shots";
 
 const george = (file: string) => `/voices/george-2611/${file}.mp3`;
 const colin = (file: string) => `/voices/colin-2611/${file}.mp3`;
@@ -22,39 +23,47 @@ export const SLIDE10_TRACKS = {
 const fade = (t: number, from: number, to: number, ramp = 0.45) =>
   Math.max(0, Math.min(1, (t - from) / ramp, (to - t) / ramp));
 
-type Shot = { from: number; to: number; src: string; label?: string; note?: string; video?: boolean };
+
 
 /** Full-screen photographs that replace one another (never accumulate), with a slow push-in. */
 function Shots({ shots, time, dim = 0.45 }: { shots: readonly Shot[]; time: number; dim?: number }) {
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden bg-[#07101a]">
-      {shots.map((shot) => {
-        const opacity = fade(time, shot.from, shot.to, 0.6);
-        const zoom = 1.02 + 0.08 * Math.max(0, Math.min(1, (time - shot.from) / Math.max(1, shot.to - shot.from)));
+      {shots.map((shot, i) => {
+        const opacity = shotOpacity(shots, i, time);
+        const zoom = 1.02 + 0.08 * clamp01((time - shot.from) / Math.max(1, shot.to - shot.from));
         return (
           shot.video ? (
-            <video key={shot.src + shot.from} src={shot.src} className="absolute inset-0 h-full w-full object-cover" style={{ opacity }} autoPlay muted loop playsInline />
+            <video key={shot.src + shot.from} src={shot.src} className="absolute inset-0 h-full w-full object-cover" style={{ opacity }} autoPlay muted loop playsInline preload="auto" />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={shot.src + shot.from} src={shot.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity, transform: `scale(${zoom})` }} />
+            <img key={shot.src + shot.from} src={shot.src} alt="" decoding="sync" className="absolute inset-0 h-full w-full object-cover will-change-[opacity,transform]" style={{ opacity, transform: `scale(${zoom})` }} />
           )
         );
       })}
       <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgba(7,16,26,${dim * 0.6}) 0%, rgba(7,16,26,${dim * 0.3}) 45%, rgba(7,16,26,${Math.min(0.95, dim + 0.35)}) 100%)` }} />
-      {shots.map((shot) =>
-        shot.label ? (
-          <div key={`l-${shot.src}-${shot.from}`} className="absolute inset-x-0 top-[14vh] flex justify-center px-6" style={{ opacity: fade(time, shot.from + 0.15, shot.to, 0.5) }}>
-            <p className="rounded-full border border-white/15 bg-[#07101a]/45 px-6 py-2.5 text-center text-[clamp(0.8rem,1.6vw,1.15rem)] font-semibold uppercase tracking-[0.28em] text-[#f4f2ec] backdrop-blur-md">{shot.label}</p>
-          </div>
-        ) : null,
-      )}
-      {shots.map((shot) =>
-        shot.note ? (
-          <p key={`n-${shot.src}-${shot.from}`} className="absolute bottom-4 right-5 text-[0.62rem] uppercase tracking-[0.18em] text-white/45" style={{ opacity: fade(time, shot.from, shot.to) }}>
-            {shot.note}
-          </p>
-        ) : null,
-      )}
+      {runs(shots, "label").map((run) => (
+        <div key={`l-${run.text}-${run.from}`} className="absolute inset-x-0 top-[14vh] flex justify-center px-6" style={{ opacity: fade(time, run.from + 0.15, run.to, 0.5) }}>
+          <p className="rounded-full border border-white/15 bg-[#07101a]/45 px-6 py-2.5 text-center text-[clamp(0.8rem,1.6vw,1.15rem)] font-semibold uppercase tracking-[0.28em] text-[#f4f2ec] backdrop-blur-md">{run.text}</p>
+        </div>
+      ))}
+      {runs(shots, "note").map((run) => (
+        <p key={`n-${run.text}-${run.from}`} className="absolute bottom-4 right-5 text-[0.62rem] uppercase tracking-[0.18em] text-white/45" style={{ opacity: fade(time, run.from, run.to) }}>
+          {run.text}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** Loads every photo of the slide up front, so a new section never starts on a blank frame. */
+function Preload({ shots }: { shots: readonly Shot[] }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed left-0 top-0 h-px w-px overflow-hidden opacity-0">
+      {[...new Set(shots.filter((s) => !s.video).map((s) => s.src))].map((src) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={src} src={src} alt="" width={1} height={1} />
+      ))}
     </div>
   );
 }
@@ -76,25 +85,6 @@ function SpeakerTag({ name, role }: { name: string; role: string }) {
     </div>
   );
 }
-
-const FORCES: readonly Shot[] = [
-  { from: -1, to: 1.32, src: "/global-incentives/diplomacy.webp", label: "Foreign governments", note: "Illustrative image" },
-  { from: 1.32, to: 3.0, src: "/global-incentives/finance.webp", label: "Financial institutions", note: "Illustrative image" },
-  { from: 3.0, to: 4.48, src: "/tech-power/inf-board.webp", label: "Advocacy organizations" },
-  { from: 4.48, to: 10.6, src: "/tech-power/inf-capital.webp", label: "Influential individuals" },
-  { from: 10.6, to: 14.3, src: "/global-incentives/workers.webp", label: "The American people", note: "Illustrative image" },
-  // A noticeable change: each subject replaces the previous one.
-  { from: 16.5, to: 18.12, src: "/global-incentives/religion.webp", label: "Religion", note: "Illustrative image" },
-  { from: 18.12, to: 19.1, src: "/global-incentives/prophecy.webp", label: "Biblical prophecy", note: "Illustrative image" },
-  { from: 19.1, to: 22.9, src: "/global-incentives/ideology.webp", label: "Political ideology", note: "Illustrative image" },
-];
-
-const QUESTION_AT = 22.9;
-
-const HUMAN: readonly Shot[] = [
-  { from: -1, to: 4.9, src: "/global-incentives/main-street.webp", note: "Illustrative image" },
-  { from: 4.9, to: 30, src: "/global-incentives/workers.webp", note: "Illustrative image" },
-];
 
 const POSSIBILITIES = [
   { n: "01", word: "VISION", from: 4.1, to: 5.3 },
@@ -202,6 +192,7 @@ export function GlobalIncentivesSlide1212() {
 
   return (
     <section className="h-full w-full" aria-label="Beneath the Noise 04 — Global Incentives">
+      <Preload shots={[...FORCES, ...HUMAN]} />
       {stage}
       {showCaption && caption && Object.values(tracks).includes(src as never) ? <VoiceoverCaption caption={caption} /> : null}
     </section>
@@ -222,7 +213,6 @@ export function WeBuildItSlide() {
  * voting and public confidence, constitutional representation, the proposed infrastructure, NRUSA.
  * Times are seconds into George's s15a–s15e takes.
  * ---------------------------------------------------------------------------------------------- */
-const EV = (name: string) => `/executing-vision/${name}`;
 const S15 = { a: george("s15a"), b: george("s15b"), c: george("s15c"), d: george("s15d"), e: george("s15e") } as const;
 
 const OPENING_TITLES = [
@@ -232,50 +222,6 @@ const OPENING_TITLES = [
   { text: "READY FOR CHANGE?", from: 5.2, to: 8.7 },
 ] as const;
 
-const MOVEMENT: readonly Shot[] = [
-  { from: 8.5, to: 12.1, src: EV("tpusa-early-1.webp") },
-  { from: 12.1, to: 14.1, src: EV("tpusa-early-2.webp") },
-  { from: 14.1, to: 16.9, src: EV("tpusa-crowd.mp4"), video: true },
-  { from: 16.9, to: 18.9, src: EV("americafest-kirk.webp") },
-  { from: 18.9, to: 60, src: EV("americafest-stage.webp"), label: "AmericaFest 2024" },
-];
-
-const VOTING: readonly Shot[] = [
-  // Three presidential debates: Bush–Gore (2000), Obama–Romney (2012), Trump–Clinton (2016).
-  { from: -1, to: 1.7, src: EV("debate-2000.webp"), label: "Decades of debate" },
-  { from: 1.7, to: 3.2, src: EV("debate-2012.webp"), label: "Decades of debate" },
-  { from: 3.2, to: 4.85, src: EV("debate-2016.webp"), label: "Decades of debate" },
-  { from: 4.85, to: 6.4, src: EV("vote-line-1.webp") },
-  { from: 6.4, to: 7.6, src: EV("vote-line-2.webp") },
-  { from: 7.6, to: 9.05, src: EV("ballot-box.webp"), note: "Illustrative image" },
-  { from: 9.05, to: 13.0, src: EV("tabulation-maricopa.webp"), label: "Ballot tabulation", note: "Maricopa County election workers" },
-  { from: 13.0, to: 15.1, src: EV("audit-georgia.webp"), label: "Election auditing", note: "Georgia election workers examining paper ballots" },
-  { from: 15.1, to: 18.0, src: EV("vote-line-3.webp") },
-];
-const VOTES_QUESTION_AT = 18.0;
-
-const REPRESENTATION: readonly Shot[] = [
-  { from: -1, to: 4.85, src: EV("constitution.webp") },
-  // The doc asks for photos of Gavin Newsom, President Obama and Kamala Harris here; none were in the photo emails yet.
-  { from: 4.85, to: 9.3, src: EV("capitol-east.webp") },
-  { from: 9.3, to: 10.7, src: EV("town-hall-2.webp") },
-  { from: 10.7, to: 60, src: EV("town-hall.webp") },
-];
-
-const COMPONENTS = [
-  { at: 4.3, src: EV("podcast.webp"), key: "Podcast", label: "Podcast distribution", note: "Illustrative image" },
-  { at: 5.7, src: EV("strategy.webp"), key: "Strategy", label: "Strategy", note: "Illustrative image" },
-  { at: 7.1, src: EV("tools.webp"), key: "Tools", label: "Operational tools", note: "Illustrative image" },
-  { at: 8.5, src: EV("intelligence.webp"), key: "Intelligence", label: "Intelligence", note: "Illustrative image" },
-  { at: 9.5, src: EV("people.webp"), key: "People", label: "People", note: "Illustrative image" },
-] as const;
-const INFRA: readonly Shot[] = COMPONENTS.map((c, i) => ({
-  from: i === 0 ? -1 : c.at,
-  to: COMPONENTS[i + 1]?.at ?? 11.95,
-  src: c.src,
-  label: c.label,
-  note: c.note,
-}));
 const ARCHITECTURE_AT = 11.95;
 const PARTY_LINE_AT = 23.7;
 
@@ -397,6 +343,7 @@ export function ExecutingVisionSlide1212() {
 
   return (
     <section className="h-full w-full" aria-label="Executing the Vision">
+      <Preload shots={[...MOVEMENT, ...VOTING, ...REPRESENTATION, ...INFRA, { from: 0, to: 0, src: EV("declaration.webp") }]} />
       {stage}
       {showCaption && caption && Object.values(S15).includes(src as never) ? <VoiceoverCaption caption={caption} /> : null}
     </section>
