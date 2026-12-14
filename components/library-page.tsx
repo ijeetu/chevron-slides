@@ -33,12 +33,13 @@ import { GuestSeriesSlide } from "@/components/guest-series-slide";
 import { AccelerationChapterSlide } from "@/components/acceleration-chapter-slide";
 import { FollowonChapterSlide } from "@/components/followon-chapter-slide";
 import { SlideVoiceover } from "@/components/slide-voiceover";
-import { NetworkPowerSlide, GlobalIncentivesMapSlide, RevisedFivePillarsSlide } from "@/components/opening-landscape-slides";
+import { NetworkPowerSlide, RevisedFivePillarsSlide } from "@/components/opening-landscape-slides";
+import { ExecutingVisionSlide1212, GlobalIncentivesSlide1212, WeBuildItSlide } from "@/components/slides-10-12-1212";
 import { RevisedCivicConnectivitySlide, RevisedStrategicAllianceSlide, RevisedBlueprintSlide } from "@/components/opening-architecture-slides";
 import { LONG_GAME_VIDEO_URL, RevisedLongGameSlide, RevisedTechnologicalPowerSlide } from "@/components/opening-context-slides";
 import { CivicOsDiagramSlide } from "@/components/civic-os-diagram-slide";
 import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
-import { ColinIntroSlide, ExecutingVisionSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues, WhatWeLearnedSlide } from "@/components/script-2611-slides";
+import { ColinIntroSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues } from "@/components/script-2611-slides";
 import { namedHashMatchesSlide, pageFromHash, slideIndex, standaloneSlideDestination, viralFusionDeck } from "@/lib/viral-fusion-deck";
 
 type Deck = {
@@ -3113,9 +3114,9 @@ export function LibraryPage() {
       case "long-game": return <><RevisedLongGameSlide onOpenVideo={openVideo} /><LongGameCues /></>;
       case "technological-power": return <><RevisedTechnologicalPowerSlide /><TechnologicalPowerCues /></>;
       case "networks": return <NetworkPowerSlide onOpenVideo={openVideo} />;
-      case "global-incentives": return <GlobalIncentivesMapSlide onOpenVideo={openVideo} />;
-      case "what-we-learned": return <WhatWeLearnedSlide />;
-      case "executing-vision": return <ExecutingVisionSlide />;
+      case "global-incentives": return <GlobalIncentivesSlide1212 />;
+      case "what-we-learned": return <WeBuildItSlide />;
+      case "executing-vision": return <ExecutingVisionSlide1212 />;
       case "five-pillars": return <><RevisedFivePillarsSlide /><FivePillarsLeadIn /></>;
       case "inspiration": return <IntroVideoSlide />;
       case "operating-system": return <OperatingSystemIntroSlide />;

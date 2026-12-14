@@ -68,14 +68,18 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
     g("s12c", "Then the advantage of established networks begins to weaken. Because citizens gain infrastructure of their own."),
     // 11.17.26: "Because our vision is global too." removed
   ],
+  // 12.12.26: the Andrei Jikh video is removed. Colin widens the lens, George and Colin alternate,
+  // and George's closing ("I'm here to show you…") leads into Slide 11.
   "global-incentives": [
-    // 11.30.26: "Each of these can negatively affect the citizens of the countries involved." added (one take).
-    colin("c13", "Political networks are one layer. But beyond domestic politics, the forces become global. In the next video, Andrei Jikh explores four competing explanations: The Iranian economic warfare. Transnational capital. American energy strategy. And a geopolitical interpretation shaped by religious prophecy. Each of these can negatively affect the citizens of the countries involved. Let's watch."),
+    colin("c10n1", "We've examined some of the forces shaping public policy. But not all of them. And as we've seen, the power of networks extends far beyond any one individual or national border."),
+    g("s10n1", "Foreign governments, financial institutions, advocacy organizations, and influential individuals can all seek to shape American policy in pursuit of their own interests. Interests that may not align with those of the American people. But there is another dimension to consider. Religion. Biblical prophecy. And political ideologies presented as religious conviction. To what extent do these beliefs influence decisions made at the highest levels of government?"),
+    colin("c10n2", "When decisions are made that affect millions of lives, the American people deserve to understand the interests, influences, and beliefs behind them."),
+    g("s10n2", "And that's why I believe so deeply in what we're building— and in what I'm presenting to you today. Because I believe meaningful change is now within our reach. Change that extends far beyond what any one president, politician, or political party could accomplish alone. Our actions and measurable achievements could lay the foundation for a new political party. One built by the people, for the people. One open to Democrats, Republicans, and Independents alike. Whether it earns the support of the majority will depend on what we accomplish and the trust we earn."),
+    colin("c10n3", "Realizing that potential requires a different kind of thinking. It takes vision. It takes creativity. And it takes people capable of seeing possibilities where others see limitations."),
+    g("s10n3", "I'm here to show you what those possibilities could become."),
   ],
+  // 12.12.26: Slide 11 is WE BUILD IT. alone — George's "If capital can organize…" (s14a) is struck.
   "what-we-learned": [
-    // 11.17.26: Colin's "Pull back…" recap removed
-    g("s14a", "If capital can organize— If industries can organize— If political networks can organize— And if technology can organize— Then We the People need infrastructure capable of organizing too. Because our Republic cannot be preserved by promises alone. It requires action."),
-    // 11.20.26: "We went beneath the noise…" and Colin's "So the question becomes…" struck.
     g("s14b", "We build it."),
   ],
   "executing-vision": [

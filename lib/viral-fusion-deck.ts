@@ -16,7 +16,7 @@ export const viralFusionDeck = [
   { id: "technological-power", title: "02 — Technological Power" },
   { id: "networks", title: "03 — The Power of Networks" },
   { id: "global-incentives", title: "04 — Global Incentives" },
-  { id: "what-we-learned", title: "Beneath the Noise — What We Learned" },
+  { id: "what-we-learned", title: "We Build It" },
   { id: "executing-vision", title: "Executing the Vision" },
   { id: "mission-vision", title: "Mission & Vision" },
   { id: "five-pillars", title: "Five Pillars" },
