@@ -171,6 +171,8 @@ const CITIZEN_VERBS = [
 ] as const;
 
 const HUB = { x: 500, y: 250 };
+/** Seconds into Colin's c12b at which he says "What happens when citizens can—". */
+const CITIZENS_CENTER_AT = 11.28;
 const NODE_POS = NETWORK_NODES.map((_, i) => {
   const a = (-90 + i * 60) * (Math.PI / 180);
   return { x: HUB.x + 300 * Math.cos(a), y: HUB.y + 168 * Math.sin(a) };
@@ -198,6 +200,8 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
   const pulse = phase === 0 && t >= 20.28;
   const capitalLit = phase !== 0 || t >= CAPITAL_CUE_AT;
   const capitalReveal = phase === 0 ? Math.max(0, Math.min(1, (t - CAPITAL_REVEAL_AT) / 0.3)) : 1;
+  // 12.12.26: the centre stays CAPITAL until Colin's "What happens when citizens can—", then becomes CITIZENS.
+  const citizensCenter = phase === 1 ? Math.max(0, Math.min(1, (t - CITIZENS_CENTER_AT) / 0.5)) : phase >= 2 ? 1 : 0;
   const citizensIn = phase === 1 ? Math.min(1, Math.max(0, (t - 11.3) / 6)) : phase >= 2 ? 1 : 0;
   const establishmentDim = phase === 3 || (phase === 2 && t >= 3.82) ? 0.32 : phase === 2 ? 0.55 : phase === 1 ? 0.75 : 1;
   const caption = getRecordedCaption(position);
@@ -207,7 +211,7 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
   return <section className="flex h-full w-full flex-col items-center justify-center overflow-hidden px-4 pb-20 pt-10 text-[#f4f2ec] sm:px-8" aria-labelledby="network-power-title">
     <p className="text-[0.7rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">Beneath the Noise // 03</p>
     <h1 id="network-power-title" className="mt-2 text-center font-display text-[clamp(1.6rem,3.4vw,3rem)] font-semibold leading-none tracking-[-0.04em]">The Power of Networks</h1>
-    <svg viewBox="0 0 1000 500" className="mt-4 w-full max-w-5xl flex-1 overflow-visible" style={{ maxHeight: "58vh" }} role="img" aria-label="Capital connected to institutions, media, law, politics, research and organized action; then a citizens' network forming around it">
+    <svg viewBox="0 0 1000 500" className="mt-4 w-full max-w-5xl flex-1 overflow-visible" style={{ maxHeight: "58vh" }} role="img" aria-label="Capital connected to institutions, media, law, politics, research and organized action; then citizens take the centre as their own network forms">
       <defs>
         <radialGradient id="netHub" cx="50%" cy="40%" r="60%"><stop offset="0" stopColor="#2a536c" /><stop offset="1" stopColor="#0b1a27" /></radialGradient>
       </defs>
@@ -230,9 +234,17 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
         <g data-capital-hub opacity={capitalReveal}>
           <circle cx={HUB.x} cy={HUB.y} r={pulse ? 84 : 76} fill="url(#netHub)" stroke="#9beaff" strokeOpacity={capitalLit ? 0.9 : 0.35} strokeWidth="2" style={{ transition: "r .6s, stroke-opacity .6s" }} />
           {pulse ? <circle cx={HUB.x} cy={HUB.y} r="84" fill="none" stroke="#01c7f3" strokeWidth="2" className="network-pulse" /> : null}
-          <text x={HUB.x} y={HUB.y - 14} textAnchor="middle" fill="#9beaff" fontSize="12" fontWeight="600" letterSpacing="3.5">{nodesLit ? "CONNECTED" : "ALONE"}</text>
-          <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f4f2ec" fontSize="34" fontWeight="700" letterSpacing="1">CAPITAL</text>
+          <g opacity={1 - citizensCenter}>
+            <text x={HUB.x} y={HUB.y - 14} textAnchor="middle" fill="#9beaff" fontSize="12" fontWeight="600" letterSpacing="3.5">{nodesLit ? "CONNECTED" : "ALONE"}</text>
+            <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f4f2ec" fontSize="34" fontWeight="700" letterSpacing="1">CAPITAL</text>
+          </g>
         </g>
+      </g>
+      {/* The centre changes hands: drawn above the dimmed establishment so it stays bright. */}
+      <g data-citizens-hub opacity={citizensCenter}>
+        <circle cx={HUB.x} cy={HUB.y} r="80" fill="#0b1a27" stroke="#f2c14e" strokeOpacity=".9" strokeWidth="2" />
+        <text x={HUB.x} y={HUB.y - 14} textAnchor="middle" fill="#f6d78a" fontSize="12" fontWeight="600" letterSpacing="3.5">ORGANIZED</text>
+        <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f4f2ec" fontSize="32" fontWeight="700" letterSpacing="1">CITIZENS</text>
       </g>
     </svg>
     <div className="flex min-h-[2.6rem] flex-wrap items-center justify-center gap-2">
