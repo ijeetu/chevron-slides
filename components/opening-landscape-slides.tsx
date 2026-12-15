@@ -189,6 +189,27 @@ const CITIZEN_LINKS = CITIZENS.flatMap((c, i) =>
     .map(({ j }) => [i, j] as const),
 ).flat();
 
+/** Seconds since mount, ticking every frame while `running`; drives the citizens' network drift. */
+function useClock(running: boolean) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    let frame = 0;
+    const start = performance.now() - now * 1000;
+    const tick = () => { setNow((performance.now() - start) / 1000); frame = requestAnimationFrame(tick); };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+  return now;
+}
+
+/** Each citizen point drifts on its own slow orbit, so the network is always alive. */
+const drift = (i: number, clock: number) => ({
+  x: CITIZENS[i].x + 11 * Math.sin(clock * 0.55 + i * 1.7),
+  y: CITIZENS[i].y + 7 * Math.cos(clock * 0.47 + i * 2.3),
+});
+
 function NetworkStage({ onReplay }: { onReplay: () => void }) {
   const position = useVoiceoverPosition();
   const src = position?.src;
@@ -203,6 +224,7 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
   // 12.12.26: the centre stays CAPITAL until Colin's "What happens when citizens can—", then becomes CITIZENS.
   const citizensCenter = phase === 1 ? Math.max(0, Math.min(1, (t - CITIZENS_CENTER_AT) / 0.5)) : phase >= 2 ? 1 : 0;
   const citizensIn = phase === 1 ? Math.min(1, Math.max(0, (t - 11.3) / 6)) : phase >= 2 ? 1 : 0;
+  const clock = useClock(citizensIn > 0);
   const establishmentDim = phase === 3 || (phase === 2 && t >= 3.82) ? 0.32 : phase === 2 ? 0.55 : phase === 1 ? 0.75 : 1;
   const caption = getRecordedCaption(position);
   const centeredCaption = phase === 0 && t < CAPITAL_REVEAL_AT;
@@ -218,10 +240,15 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
       {/* Citizens' network */}
       <g style={{ opacity: citizensIn, transition: "opacity .6s" }}>
         {Array.from({ length: CITIZEN_LINKS.length / 2 }, (_, k) => {
-          const a = CITIZENS[CITIZEN_LINKS[2 * k]], b = CITIZENS[CITIZEN_LINKS[2 * k + 1]];
-          return <line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#f2c14e" strokeOpacity={finalCitizens ? 0.55 : 0.3} strokeWidth="1.2" style={{ transition: "stroke-opacity .6s" }} />;
+          const a = drift(CITIZEN_LINKS[2 * k], clock), b = drift(CITIZEN_LINKS[2 * k + 1], clock);
+          // A dash pattern flowing along every link: signals moving through the citizens' network.
+          return <line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#f2c14e" strokeOpacity={finalCitizens ? 0.6 : 0.35} strokeWidth="1.3" strokeDasharray="10 7" strokeDashoffset={-clock * 22 - k * 5} style={{ transition: "stroke-opacity .6s" }} />;
         })}
-        {CITIZENS.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={finalCitizens ? 6 : 4.5} fill="#f2c14e" style={{ opacity: i / CITIZENS.length <= citizensIn ? 1 : 0, transition: "opacity .4s, r .6s" }} />)}
+        {CITIZENS.map((_, i) => {
+          const c = drift(i, clock);
+          const glow = 0.5 + 0.5 * Math.sin(clock * 1.6 + i * 0.9);
+          return <circle key={i} cx={c.x} cy={c.y} r={(finalCitizens ? 5.5 : 4.2) + glow * 1.4} fill="#f2c14e" style={{ opacity: i / CITIZENS.length <= citizensIn ? 0.75 + 0.25 * glow : 0, transition: "opacity .4s" }} />;
+        })}
       </g>
       {/* Established network */}
       <g style={{ opacity: establishmentDim, transition: "opacity .8s" }}>
@@ -242,9 +269,10 @@ function NetworkStage({ onReplay }: { onReplay: () => void }) {
       </g>
       {/* The centre changes hands: drawn above the dimmed establishment so it stays bright. */}
       <g data-citizens-hub opacity={citizensCenter}>
-        <circle cx={HUB.x} cy={HUB.y} r="80" fill="#0b1a27" stroke="#f2c14e" strokeOpacity=".9" strokeWidth="2" />
+        <circle cx={HUB.x} cy={HUB.y} r={82 + 3 * Math.sin(clock * 2)} fill="#241c08" stroke="#f2c14e" strokeWidth="2.5" />
+        <circle cx={HUB.x} cy={HUB.y} r={92 + 10 * ((clock * 0.6) % 1)} fill="none" stroke="#f2c14e" strokeWidth="1.5" strokeOpacity={0.6 * (1 - ((clock * 0.6) % 1))} />
         <text x={HUB.x} y={HUB.y - 14} textAnchor="middle" fill="#f6d78a" fontSize="12" fontWeight="600" letterSpacing="3.5">ORGANIZED</text>
-        <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f4f2ec" fontSize="32" fontWeight="700" letterSpacing="1">CITIZENS</text>
+        <text x={HUB.x} y={HUB.y + 20} textAnchor="middle" fill="#f2c14e" fontSize="32" fontWeight="700" letterSpacing="1">CITIZENS</text>
       </g>
     </svg>
     <div className="flex min-h-[2.6rem] flex-wrap items-center justify-center gap-2">
