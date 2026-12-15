@@ -38,7 +38,7 @@ import { ArchitectureOfActionSlide } from "@/components/architecture-of-action-s
 import { ExecutingVisionSlide1212, GlobalIncentivesSlide1212, WeBuildItSlide } from "@/components/slides-10-12-1212";
 import { RevisedCivicConnectivitySlide, RevisedStrategicAllianceSlide, RevisedBlueprintSlide } from "@/components/opening-architecture-slides";
 import { LONG_GAME_VIDEO_URL, RevisedLongGameSlide, RevisedTechnologicalPowerSlide } from "@/components/opening-context-slides";
-import { CivicOsDiagramSlide } from "@/components/civic-os-diagram-slide";
+import { CivicOsSlide17 } from "@/components/civic-os-slide-17";
 import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
 import { ColinIntroSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues } from "@/components/script-2611-slides";
 import { namedHashMatchesSlide, pageFromHash, slideIndex, standaloneSlideDestination, viralFusionDeck } from "@/lib/viral-fusion-deck";
@@ -3112,7 +3112,7 @@ export function LibraryPage() {
       case "operating-system": return <OperatingSystemIntroSlide />;
       case "viral-fusion": return <ViralFusionEarthSlide />;
       case "mission-vision": return <MissionVisionSlide />;
-      case "civic-os": return <CivicOsDiagramSlide />;
+      case "civic-os": return <CivicOsSlide17 />;
       case "physical-infrastructure": return <><RevisedCivicConnectivitySlide /><PhysicalInfrastructureCues /><GasStationVideoAutoOpen onOpenVideo={openVideo} /></>;
       case "strategic-alliance": return <><RevisedStrategicAllianceSlide /><StrategicAllianceCues /></>;
       case "blueprint": return <RevisedBlueprintSlide />;
