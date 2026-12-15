@@ -81,7 +81,9 @@ export function RevisedLongGameSlide({ onOpenVideo }: ContextProps) {
   }, [enlarging]);
   // After the video, George speaks over the slide while Peter Thiel's photo stays on screen.
   const position = useVoiceoverPosition();
-  const afterVideo = !enlarging && (watched || (position?.src === "/voices/george-2611/s10a.mp3" && position.time > 0.2) || position?.src === "/voices/george-2611/s10b.mp3");
+  // 12.12.26: Peter Thiel's photo also fills the card from Colin's "So to understand their influence today—" (23.72s into c10a).
+  const thielDuringColin = position?.src === "/voices/colin-2611/c10a.mp3" && position.time >= 23.72;
+  const afterVideo = !enlarging && (watched || thielDuringColin || (position?.src === "/voices/george-2611/s10a.mp3" && position.time > 0.2) || position?.src === "/voices/george-2611/s10b.mp3");
   return <ContextFrame labelledBy={titleId}>
     {enlarging ? <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center bg-[#07101a]/85">
       <div className="flex aspect-video w-[min(88vw,150vh)] animate-[longGameEnlarge_1.5s_ease-out_forwards] flex-col items-center justify-center rounded-[24px] border border-[#9beaff]/40 bg-[radial-gradient(ellipse_at_center,rgba(42,83,108,.55),#07121e_75%)]">
@@ -104,7 +106,10 @@ export function RevisedLongGameSlide({ onOpenVideo }: ContextProps) {
             </figcaption>
             <button type="button" onClick={play} aria-label="Watch The Long Game again" className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#9beaff]/50 bg-[#07121e]/70 text-[#9beaff] hover:bg-[#142a3b]"><Play size={16} fill="currentColor" strokeWidth={1.2} className="ml-0.5" /></button>
           </figure> : inlineVideo ? <iframe src={longGameVideo} title="The Long Game — archival video" className="absolute inset-0 h-full w-full" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /> : <button type="button" onClick={play} className="group absolute inset-0 flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(42,83,108,.45),transparent_75%)] px-8 text-center transition-colors hover:bg-[#142a3b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-[#9beaff]">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(155,234,255,.14)_1px,transparent_1px),linear-gradient(90deg,rgba(155,234,255,.14)_1px,transparent_1px)] [background-size:35px_35px]" />
+            {/* 12.12.26: the card shows the video's thumbnail (Peter Thiel) behind the play button. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/long-game/peter-thiel.webp" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(7,18,30,.45),rgba(7,18,30,.78)_80%)]" />
             <span className="relative flex h-14 w-14 items-center justify-center rounded-full border border-[#9beaff]/50 bg-[#9beaff]/[.06] text-[#9beaff] transition-transform group-hover:scale-105 sm:h-16 sm:w-16"><Play size={23} fill="currentColor" strokeWidth={1.2} className="ml-1" /></span>
             <span className="relative mt-5 font-display text-[clamp(1.2rem,2vw,2rem)] font-medium tracking-[-.02em]">Let&apos;s go back.</span>
             <span className="relative mt-2 text-[10px] font-semibold uppercase tracking-[.15em] text-[#9bb8ca]">WATCH THE LONG GAME</span>

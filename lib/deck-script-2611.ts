@@ -116,11 +116,11 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
   // 11.18.26: Colin and George alternate; George's "But when official elections are involved…" lead-in removed.
   "civic-os": [
     colin("c21", "Phase One begins with a Civic Operating System built around three core functions. First — Verify the Citizen. Second — Capture the Public Will. Record legitimate participation and real-time public sentiment. Third — Verify the Signal. Anchor defined events through tamper-evident digital records, creating an auditable record of public demand."),
-    g("s21a", "That means: paper ballots for the physical record— secure digital rails for verification and traceability— and independent parallel audits for accountability."),
-    colin("c21b", "Three layers. One purpose: make the result independently verifiable."),
+    g("s21a", "When applied to elections, that means: paper ballots for the physical record— secure digital rails for verification and traceability— and independent parallel audits for accountability."),
+    colin("c21b", "Three layers. One purpose: make the process independently verifiable."),
     g("s21b", "Paper provides the physical record. Digital systems help establish integrity and traceability. Independent audits challenge both."),
     colin("c21c", "The goal is not blind trust. It is verifiable trust. And paper is not the ideology. Verification is."),
-    g("s21c", "Because one day— technology may meet a higher standard of: security— privacy— accessibility— auditability— and public confidence than paper can provide on its own. Our architecture is designed for that future. The objective is not simply to digitize the old system. It is to replace outdated processes with something more secure— more efficient— more verifiable— and ultimately more participatory. Paper is the bridge. Verification is the standard. And the architecture is designed to evolve. And it will."),
+    g("s21c", "Because one day— technology may meet a higher standard of: security— privacy— accessibility— auditability— and public confidence than paper can provide on its own. Our Civic Operating System is designed to evolve toward that future. The objective is not simply to digitize the old system. It is to replace outdated processes with something more secure— more efficient— more verifiable— and ultimately more participatory. Paper is the bridge. Verification is the standard. And the architecture is designed to evolve. And it will."),
   ],
   // 11.18.26: speakers alternate — Colin takes the commercial engine and resilience lead-in, George "That is the model" and the close.
   "physical-infrastructure": [

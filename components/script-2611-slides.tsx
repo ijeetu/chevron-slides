@@ -1,5 +1,7 @@
 "use client";
 
+import { FLOCK_DOTS } from "@/lib/flock-dots";
+import { guestUsStatePaths } from "@/lib/guest-us-state-paths";
 import type { ReactNode } from "react";
 
 import { CueStatement, CueSteps, VoiceoverCues, useVoiceoverPosition } from "@/components/voiceover-cues";
@@ -181,36 +183,57 @@ function LongGameExamples({ time }: { time: number }) {
 /**
  * 11.27.26: while George speaks (s10a), "The Long Game" stays on the left with his words as
  * subtitles beside it; the sectors come in with photos (Anduril, Palantir, Flock), then the
- * persistence → influence creative stays at the end. Times are phrase starts in the 11.27 take.
+ * persistence → influence creative stays at the end.
+ * 12.12.26: subtitles re-timed to the s10a take word by word; each word lights as George says it.
+ * Times are word starts in seconds (Whisper on public/voices/george-2611/s10a.mp3).
  */
-const LONG_GAME_GEORGE_LINES = [
-  { at: 0, text: "Critics dismissed their vision." },
-  { at: 1.72, text: "The Technology failed." },
-  { at: 3.1, text: "Capital disappeared." },
-  { at: 4.37, text: "Timelines slipped." },
-  { at: 5.47, text: "But they stayed in the arena." },
-  { at: 6.97, text: "They built. Failed." },
-  { at: 8.45, text: "Raised capital. Lost capital." },
-  { at: 10.65, text: "Rebuilt. And tried again." },
-  { at: 12.34, text: "Over time, ideas once considered impossible became valuable capabilities." },
-  { at: 16.95, text: "Those capabilities entered—" },
-] as const;
-
-/** Sectors named by George. `src` is a photo; without one the sector shows as a title card. */
-const LONG_GAME_SECTORS: readonly { at: number; title: string; caption: string; src?: string; note?: string }[] = [
-  { at: 18.53, title: "Industry", caption: "Manufacturing · Energy · Logistics" },
-  { at: 20.11, title: "Defense", caption: "Anduril — autonomous systems (Ghost X at Redstone Arsenal)", src: "/long-game/anduril-ghost-x.webp", note: "Photo: U.S. Army" },
-  { at: 21.68, title: "Government", caption: "Palantir Technologies · CEO Alex Karp", src: "/long-game/palantir-karp.webp", note: "Photo: UK Government · CC BY 2.0" },
-  { at: 23.28, title: "Capital markets", caption: "Trillions in market value" },
-  { at: 24.98, title: "National infrastructure", caption: "Flock Safety — license-plate cameras across thousands of U.S. communities", src: "/long-game/flock-camera.webp", note: "Photo: Tony Webster · CC BY 2.0" },
+const LONG_GAME_GEORGE_LINES: readonly (readonly [string, number])[][] = [
+  [["Critics", 0], ["dismissed", 0.3], ["their", 0.78], ["vision.", 1.06]],
+  [["The", 1.72], ["technology", 1.8], ["failed.", 2.28]],
+  [["Capital", 3.0], ["disappeared.", 3.44]],
+  [["Timelines", 4.35], ["slipped.", 4.72]],
+  [["But", 5.48], ["they", 5.56], ["stayed", 5.72], ["in", 6.04], ["the", 6.26], ["arena.", 6.36]],
+  [["They", 6.98], ["built.", 7.08], ["Failed.", 7.72]],
+  [["Raised", 8.4], ["capital.", 8.76], ["Lost", 9.7], ["capital.", 9.78]],
+  [["Rebuilt.", 10.7], ["And", 11.38], ["tried", 11.5], ["again.", 11.74]],
+  [["Over", 12.34], ["time,", 12.54], ["ideas", 13.14], ["once", 13.38], ["considered", 13.68], ["impossible", 14.16], ["became", 14.84], ["valuable", 15.46], ["capabilities.", 15.92]],
+  [["Those", 16.96], ["capabilities", 17.1], ["entered—", 17.7]],
 ];
+
+/** Sectors named by George (word starts in s10a). `src` is a photo; without one the sector shows as a title card. */
+const LONG_GAME_SECTORS: readonly { at: number; title: string; caption: string; src?: string; note?: string }[] = [
+  { at: 18.24, title: "Industry", caption: "Manufacturing · Energy · Logistics" },
+  { at: 20.5, title: "Defense", caption: "Anduril — autonomous systems (Ghost X at Redstone Arsenal)", src: "/long-game/anduril-ghost-x.webp", note: "Photo: U.S. Army" },
+  { at: 21.26, title: "Government", caption: "Palantir Technologies · CEO Alex Karp", src: "/long-game/palantir-karp.webp", note: "Photo: UK Government · CC BY 2.0" },
+  { at: 23.22, title: "Capital markets", caption: "Trillions in market value" },
+  { at: 25.12, title: "National infrastructure", caption: "Flock Safety — license-plate cameras across thousands of U.S. communities", src: "/long-game/flock-camera.webp", note: "Photo: Tony Webster · CC BY 2.0" },
+];
+
+/** 12.12.26: after the Flock photo, the camera locations spread across a map of the U.S. */
+const FLOCK_MAP_AT = 25.75;
+const FLOCK_POINTS = FLOCK_DOTS.split(" ").map((p) => p.split(",").map(Number) as [number, number]);
+
+function FlockMap({ progress }: { progress: number }) {
+  const shown = Math.round(FLOCK_POINTS.length * progress);
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#07101a]/90 px-6" style={{ opacity: Math.min(1, progress * 3) }}>
+      <svg viewBox="0 0 975 610" className="w-[min(92vw,140vh)] max-h-[72vh]" role="img" aria-label="Illustrative spread of Flock license-plate cameras across the United States">
+        {guestUsStatePaths.filter((s) => s.name !== "Alaska" && s.name !== "Hawaii").map((s) => (
+          <path key={s.fips} d={s.d} fill="#0e2232" stroke="#9beaff" strokeOpacity="0.28" strokeWidth="0.8" />
+        ))}
+        {FLOCK_POINTS.slice(0, shown).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.6" fill="#ff5a4e" opacity="0.85" />)}
+      </svg>
+      <p className="mt-3 text-center text-[0.65rem] uppercase tracking-[0.2em] text-white/50">Illustrative — estimated spread of Flock cameras, not exact locations</p>
+    </div>
+  );
+}
 
 // 11.27.26: pauses after each sector in s10a so every photo holds (sectors and steps moved later).
 const LONG_GAME_STEPS_AT = 27.06;
 
 function LongGameGeorge({ time }: { time: number }) {
   const sectors = time >= LONG_GAME_SECTORS[0].at;
-  const line = LONG_GAME_GEORGE_LINES.reduce((found, l, i) => (time >= l.at ? i : found), 0);
+  const line = LONG_GAME_GEORGE_LINES.reduce((found, l, i) => (time >= l[0][1] ? i : found), 0);
   const sector = LONG_GAME_SECTORS.reduce((found, item, i) => (time >= item.at ? i : found), 0);
   const current = LONG_GAME_SECTORS[sector];
   return (
@@ -223,8 +246,10 @@ function LongGameGeorge({ time }: { time: number }) {
         </div>
         <div className="relative min-h-[10rem] border-[#9beaff]/30 md:border-l md:pl-12">
           {LONG_GAME_GEORGE_LINES.map((l, i) => (
-            <p key={l.text} className={`absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-[clamp(1.6rem,3.6vw,3.2rem)] font-medium leading-[1.18] tracking-[-0.02em] text-[#f4f2ec] transition-opacity duration-500 md:left-12 md:text-left ${i === line ? "opacity-100" : "opacity-0"}`}>
-              {l.text}
+            <p key={i} className={`absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-[clamp(1.6rem,3.6vw,3.2rem)] font-medium leading-[1.18] tracking-[-0.02em] text-[#f4f2ec] transition-opacity duration-300 md:left-12 md:text-left ${i === line ? "opacity-100" : "opacity-0"}`}>
+              {l.map(([word, at], k) => (
+                <span key={k} className="transition-colors duration-150" style={{ color: time >= at ? "#f4f2ec" : "rgba(244,242,236,0.28)" }}>{k > 0 ? " " : ""}{word}</span>
+              ))}
             </p>
           ))}
         </div>
@@ -247,6 +272,7 @@ function LongGameGeorge({ time }: { time: number }) {
               {current.note ? <p className="mt-1 text-[0.65rem] uppercase tracking-[0.2em] text-white/45">{current.note}</p> : null}
             </div>
           </div>
+          {time >= FLOCK_MAP_AT ? <FlockMap progress={Math.min(1, (time - FLOCK_MAP_AT) / (LONG_GAME_STEPS_AT - FLOCK_MAP_AT - 0.1))} /> : null}
         </>
       ) : null}
     </div>
@@ -436,6 +462,11 @@ function Pillars({ time }: { time: number }) {
   );
 }
 
+const GOV_INDUSTRY_WORDS: readonly (readonly [string, number, boolean?])[] = [
+  ["Bring", 44.06], ["government", 44.7], ["and", 45.1], ["industry", 45.45], ["together—", 45.88],
+  ["to", 46.4, true], ["move", 46.74, true], ["faster.", 47.04, true],
+];
+
 /** 05 — separate government and industry tracks that converge on "together". */
 function GovernmentIndustry({ time }: { time: number }) {
   const together = time >= paced(35.24);
@@ -456,7 +487,12 @@ function GovernmentIndustry({ time }: { time: number }) {
         ))}
         <p className={`absolute z-10 rounded-xl border border-[#9beaff]/30 bg-[#07101a]/50 px-6 py-3 backdrop-blur-md font-display text-[clamp(1.6rem,3.6vw,3.2rem)] font-semibold uppercase tracking-[0.02em] text-[#9beaff] transition-all duration-700 ${shown(together)}`}>Accelerated capability</p>
       </div>
-      <p className="mt-6 font-display text-[clamp(1.2rem,2.4vw,2rem)] tracking-[-0.02em] text-[#f4f2ec]">Bring government and industry together—<span className="text-[#9beaff]">to move faster.</span></p>
+      {/* 12.12.26: each word lights as Colin says it (word starts in the paced c11a take). */}
+      <p className="mt-6 font-display text-[clamp(1.2rem,2.4vw,2rem)] tracking-[-0.02em]">
+        {GOV_INDUSTRY_WORDS.map(([word, at, accent], i) => (
+          <span key={i} className="transition-colors duration-150" style={{ color: time >= at ? (accent ? "#9beaff" : "#f4f2ec") : "rgba(244,242,236,0.25)" }}>{i > 0 ? " " : ""}{word}</span>
+        ))}
+      </p>
       <p className="mt-3 text-[0.6rem] uppercase tracking-[0.2em] text-white/40">Illustrative images</p>
     </div>
   );
@@ -873,10 +909,9 @@ export function OperatingSystemIntroSlide() {
   return (
     <section className="relative flex h-full w-full items-center justify-center overflow-hidden px-6 text-[#f4f2ec]">
       <h1 className="absolute font-display text-[clamp(2.6rem,8vw,7rem)] font-semibold tracking-[-0.04em] motion-safe:animate-[osToLeft_2.2s_ease-in-out_forwards]">Operating System</h1>
-      <p aria-hidden="true" className="absolute font-display text-[clamp(2.8rem,9vw,8rem)] font-semibold tracking-[-0.04em] text-[#9beaff] opacity-0 motion-safe:animate-[osToViralFusion_3s_ease-out_forwards]">Viral Fusion</p>
+      {/* 12.12.26: "Viral Fusion" is shown once — on the next slide, as George says it. */}
       <style>{`
         @keyframes osToLeft { 0%, 30% { transform: translateX(0); opacity: 1 } 75% { opacity: .35 } 100% { transform: translateX(-34vw); opacity: 0 } }
-        @keyframes osToViralFusion { 0%, 55% { opacity: 0; transform: scale(.94) } 85%, 100% { opacity: 1; transform: scale(1) } }
       `}</style>
     </section>
   );

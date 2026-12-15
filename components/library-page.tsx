@@ -1027,7 +1027,7 @@ function CompetitionSequenceSlide({ onOpenVideo }: { onOpenVideo: (url: string) 
  * A ring of bars around the center that moves like a speaker while the slide voiceover plays
  * `track`. Driven by the playback position (not Web Audio), so the voiceover is never rerouted.
  */
-function SpeakerRing({ track }: { track: string }) {
+function SpeakerRing({ track, radius = 104, className = "pointer-events-none absolute left-1/2 top-1/2 h-[175%] w-[175%] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden" }: { track: string; radius?: number; className?: string }) {
   const bars = 56;
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
@@ -1044,7 +1044,7 @@ function SpeakerRing({ track }: { track: string }) {
         const target = envelope * (0.35 + 0.65 * Math.abs(Math.sin(t * (5 + (i % 7)) + i * 1.7)));
         levels[i] += (target - levels[i]) * 0.25;
         const a = (i / bars) * 2 * Math.PI;
-        const r1 = 104, r2 = r1 + 6 + levels[i] * 30;
+        const r1 = radius, r2 = r1 + 6 + levels[i] * 30;
         line.setAttribute("x1", String(130 + r1 * Math.cos(a)));
         line.setAttribute("y1", String(130 + r1 * Math.sin(a)));
         line.setAttribute("x2", String(130 + r2 * Math.cos(a)));
@@ -1055,9 +1055,9 @@ function SpeakerRing({ track }: { track: string }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [track]);
+  }, [track, radius]);
   return (
-    <svg ref={ref} aria-hidden="true" viewBox="0 0 260 260" className="pointer-events-none absolute left-1/2 top-1/2 h-[175%] w-[175%] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden">
+    <svg ref={ref} aria-hidden="true" viewBox="0 0 260 260" overflow="visible" className={className}>
       {Array.from({ length: bars }, (_, i) => <line key={i} stroke="#01c7f3" strokeWidth="3" strokeLinecap="round" />)}
     </svg>
   );
@@ -1114,7 +1114,6 @@ function TechnocratsSlide({
       <div className={`mx-auto flex h-full w-full max-w-7xl items-center justify-center text-center ${frameworkSequence ? "technocrat-framework-container" : ""}`}>
         <div data-mobile-mandate={mobileMandateVisible} className={`relative flex h-full max-h-[43rem] w-full max-w-[72rem] flex-col items-center justify-center gap-4 lg:block ${frameworkSequence ? "technocrat-framework-stage" : ""}`}>
           <div className={`relative z-30 flex h-32 w-32 shrink-0 items-center justify-center rounded-full border border-[#9beaff]/70 bg-[radial-gradient(circle_at_34%_24%,rgba(255,255,255,0.2),transparent_32%),linear-gradient(145deg,rgba(1,199,243,0.24),rgba(15,29,42,0.95))] shadow-[0_0_0_10px_rgba(1,199,243,0.055),0_22px_70px_rgba(1,199,243,0.18)] sm:h-40 sm:w-40 lg:absolute lg:left-1/2 lg:top-1/2 lg:h-44 lg:w-44 lg:-translate-x-1/2 lg:-translate-y-1/2 ${frameworkSequence ? "technocrat-framework-center" : elonFocusSequence ? "technocrat-focus-center" : ""}`}>
-            {speakerTrack ? <SpeakerRing track={speakerTrack} /> : null}
             <div className="absolute inset-[-1.35rem] rounded-full border border-[#01c7f3]/18" />
             <div className="absolute inset-[-2.8rem] rounded-full border border-[#8fa8bd]/10" />
             <span className="relative inline-flex min-h-[1.35em] min-w-[9.7rem] items-center justify-center px-3 text-center font-display text-[1.05rem] font-semibold uppercase tracking-[0.14em] text-[#e8fbff] sm:text-[1.22rem] lg:text-[1.32rem]">
@@ -1135,6 +1134,11 @@ function TechnocratsSlide({
 
           <div className={`pointer-events-none absolute left-1/2 top-1/2 hidden h-[29rem] w-[29rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#01c7f3]/16 lg:block ${frameworkSequence ? "technocrat-framework-orbit" : elonFocusSequence ? "technocrat-focus-orbit" : ""}`} />
           <div className={`pointer-events-none absolute left-1/2 top-1/2 hidden h-[21rem] w-[21rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#8fa8bd]/12 lg:block ${frameworkSequence ? "technocrat-framework-orbit" : elonFocusSequence ? "technocrat-focus-orbit" : ""}`} />
+          {/* 12.12.26: the speaker visualizer sits on the two orbit circles, not around the center. */}
+          {speakerTrack ? <>
+            <SpeakerRing track={speakerTrack} radius={130} className={`pointer-events-none absolute left-1/2 top-1/2 hidden h-[21rem] w-[21rem] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden lg:block ${frameworkSequence ? "technocrat-framework-orbit" : elonFocusSequence ? "technocrat-focus-orbit" : ""}`} />
+            <SpeakerRing track={speakerTrack} radius={130} className={`pointer-events-none absolute left-1/2 top-1/2 hidden h-[29rem] w-[29rem] -translate-x-1/2 -translate-y-1/2 opacity-70 motion-reduce:hidden lg:block ${frameworkSequence ? "technocrat-framework-orbit" : elonFocusSequence ? "technocrat-focus-orbit" : ""}`} />
+          </> : null}
 
           <div className={`grid w-full grid-cols-2 gap-4 sm:grid-cols-3 lg:block ${frameworkSequence ? "technocrat-framework-grid" : ""}`}>
             {figures.map((figure, index) => {
@@ -1937,8 +1941,17 @@ function MainDeckImageSlide({
   );
 }
 
+// 12.12.26: "Viral Fusion" fades in as George says "We call it Viral Fusion" (0.64s into s20),
+// and the tagline as he says "a platform designed to connect voices" (2.24s).
+const VIRAL_FUSION_TRACK = "/voices/george-2611/s20.mp3";
+
 function ViralFusionEarthSlide() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const position = useVoiceoverPosition();
+  const narrating = position?.src === VIRAL_FUSION_TRACK;
+  const vfTime = narrating ? position.time : Number.POSITIVE_INFINITY;
+  const titleIn = vfTime >= 0.64;
+  const taglineIn = vfTime >= 2.24;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -2019,10 +2032,10 @@ function ViralFusionEarthSlide() {
 
       <div className="relative z-10 flex h-full w-full items-center justify-start pl-[5%] pr-[7%] text-left">
         <header className="drop-shadow-[0_8px_32px_rgba(0,0,0,0.72)]">
-          <h1 className="font-display text-[clamp(3.2rem,7vw,7.8rem)] font-black leading-[0.92] tracking-[-0.055em] text-white">
+          <h1 className={`font-display text-[clamp(3.2rem,7vw,7.8rem)] font-black leading-[0.92] tracking-[-0.055em] text-white transition-all duration-[1200ms] ease-out ${titleIn ? "translate-y-0 opacity-100 blur-0" : "translate-y-2 opacity-0 blur-sm"}`}>
             Viral Fusion
           </h1>
-          <p className="mt-6 text-[clamp(1.05rem,2vw,2.15rem)] font-medium tracking-[0.015em] text-[#e7f7fb]">
+          <p className={`mt-6 text-[clamp(1.05rem,2vw,2.15rem)] font-medium tracking-[0.015em] text-[#e7f7fb] transition-opacity duration-1000 ${taglineIn ? "opacity-100" : "opacity-0"}`}>
             Connecting voices. Powering change.
           </p>
         </header>
