@@ -96,7 +96,8 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
   ],
   "five-pillars": [
     colin("c18", "If citizens are going to meaningfully shape what comes next— they need more than a voice. They need the infrastructure to act."),
-    g("s18a", "Look at the board. Technology. Connectivity. Sustainability. Media Rails. A Powerful Ecosystem. Individually— they are capabilities. Connected— they become infrastructure. Technology creates capability. Connectivity creates scale. Sustainability creates longevity. Media Rails create understanding and distribution. And the ecosystem brings together the people— capital— institutions— and expertise— required to turn opportunity into action. Because— action is the ultimate currency of freedom."),
+    // 12.13.26: the revised Slide 14 script.
+    g("s18a", "Technology. Connectivity. Economic Sustainability. Media Rails. An Ecosystem. Individually— they are capabilities. Connected— they become infrastructure. Technology creates capability. Connectivity creates scale. Economic sustainability provides a path to financial independence. Media Rails create reach and distribution. And the ecosystem brings together— people— businesses— capital— institutions— and expertise— creating shared value across the entire system. Each capability strengthens the others. Together, they form an architecture designed to sustain its operations— expand its reach— and turn opportunity into action. Because— action is the ultimate currency of freedom."),
     // 11.20.26: Colin's "And every pillar shortens the distance…" closing is struck too.
   ],
   // 11.18.26: "Our operation system." removed — the slide holds 2 seconds, then Viral Fusion follows.

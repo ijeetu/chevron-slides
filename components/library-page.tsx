@@ -33,7 +33,8 @@ import { GuestSeriesSlide } from "@/components/guest-series-slide";
 import { AccelerationChapterSlide } from "@/components/acceleration-chapter-slide";
 import { FollowonChapterSlide } from "@/components/followon-chapter-slide";
 import { SlideVoiceover } from "@/components/slide-voiceover";
-import { NetworkPowerSlide, RevisedFivePillarsSlide } from "@/components/opening-landscape-slides";
+import { NetworkPowerSlide } from "@/components/opening-landscape-slides";
+import { ArchitectureOfActionSlide } from "@/components/architecture-of-action-slide";
 import { ExecutingVisionSlide1212, GlobalIncentivesSlide1212, WeBuildItSlide } from "@/components/slides-10-12-1212";
 import { RevisedCivicConnectivitySlide, RevisedStrategicAllianceSlide, RevisedBlueprintSlide } from "@/components/opening-architecture-slides";
 import { LONG_GAME_VIDEO_URL, RevisedLongGameSlide, RevisedTechnologicalPowerSlide } from "@/components/opening-context-slides";
@@ -2469,31 +2470,6 @@ function GasStationVideoAutoOpen({ onOpenVideo }: { onOpenVideo: (url: string) =
   return null;
 }
 
-// 11.17.26 (Five Pillars): bring back "The people demand something better." and fade it out
-// as Colin begins ("If citizens are going to meaningfully shape what comes next…").
-function FivePillarsLeadIn() {
-  const position = useVoiceoverPosition();
-  if (position?.src !== "/voices/colin-2611/c18.mp3") return null;
-  const opacity = Math.max(0, Math.min(1, 1 - (position.time - 0.8) / 2.6));
-  // 11.18.26: then "High Level Overview" on screen; it fades as George begins and the Five Pillars creative appears.
-  if (opacity <= 0) {
-    if (position.time < 4.0) return null;
-    return (
-      <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center bg-[#07101a]/85 backdrop-blur-sm motion-safe:animate-[fadeIn_.6s_ease-out]">
-        <div className="text-center">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.34em] text-[#9beaff] sm:text-xs">The Blueprint</p>
-          <p className="mt-4 font-display text-[clamp(2.4rem,6.4vw,6rem)] font-semibold leading-none tracking-[-0.035em] text-[#f4f2ec]">High Level Overview</p>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="pointer-events-none fixed inset-0 z-20" style={{ opacity }}>
-      <MagaPage />
-    </div>
-  );
-}
-
 function MagaPage() {
   return (
     <section className="fixed inset-0 overflow-hidden bg-black">
@@ -3130,7 +3106,8 @@ export function LibraryPage() {
       case "global-incentives": return <GlobalIncentivesSlide1212 />;
       case "what-we-learned": return <WeBuildItSlide />;
       case "executing-vision": return <ExecutingVisionSlide1212 />;
-      case "five-pillars": return <><RevisedFivePillarsSlide /><FivePillarsLeadIn /></>;
+      // 12.13.26: Slide 14 rebuilt as "The Architecture of Action", six movements.
+      case "five-pillars": return <ArchitectureOfActionSlide />;
       case "inspiration": return <IntroVideoSlide />;
       case "operating-system": return <OperatingSystemIntroSlide />;
       case "viral-fusion": return <ViralFusionEarthSlide />;
