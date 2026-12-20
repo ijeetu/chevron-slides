@@ -133,9 +133,9 @@ export const deckScript2611: Partial<Record<ViralFusionSlideId, readonly ScriptS
 
   // 11.18.26: speakers alternate — Colin takes the commercial engine and resilience lead-in, George "That is the model" and the close.
   "physical-infrastructure": [
-    colin("c22a", "Digital participation is one layer. But meaningful reach requires infrastructure beyond the screen in someone's hand. A distributed network of intelligent, connected assets— positioned where people already live, work, travel, and gather."),
-    // 11.19.26: "Here's a glimpse of George's Vision", then the gas station footage plays (opened automatically).
-    colin("c22g", "Here's a glimpse of George's vision."),
+    // Slide_18.docx (12.20.26): PHYSICAL INFRASTRUCTURE title (3s), THE STARTING POINT. (~3s), then Colin over
+    // the gas station sequence — one track with the music bed. George's gas station footage opens when it ends.
+    colin("c22h", "Here's a glimpse of the future. At the core of our strategy are high-traffic locations— starting with gas stations. These are everyday touchpoints— where Americans fill up week after week. Where the cost of energy is felt firsthand— in their wallets— and in their quality of life. And that's exactly where we begin."),
     { ...colin("c22a2", "These are more than advertising displays. They are designed to become physical gateways into the civic ecosystem. Bringing public-interest information into everyday environments— connecting citizens to digital participation— and extending the platform's reach into the physical world."), afterVideo: true },
     g("s22a", "And this is where ownership matters. If we control the physical infrastructure— we control the environment. The distribution. The integration. The user experience. And the applications built on top of it."),
     colin("c22b", "That creates a commercial engine around the civic layer: advertising— media— enterprise services— brand partnerships— data and analytics— and future AI applications. The objective is not infrastructure dependent on donations— grants— or one political cycle. The commercial engine helps finance the public infrastructure. It maintains it. Expands it. Upgrades it. And gives the system an economic reason to endure."),

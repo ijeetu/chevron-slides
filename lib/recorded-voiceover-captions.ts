@@ -536,6 +536,20 @@ export const recordedVoiceoverCaptions: Partial<Record<string, readonly Recorded
     ["positioned where people already live, work,", [11.58, 11.86, 12.24, 12.52, 13, 13.8], 14.27],
     ["travel, and gather.", [14.5, 15.06, 15.14], 15.67],
   ],
+  // Slide 18 opening (Slide_18.docx, 12.20.26): 7s title sequence, then both of Colin's lines over
+  // one music bed so the score never breaks between tracks.
+  "/voices/colin-2611/c22h.mp3": [
+    ["Here's a glimpse of the future.", [7, 7.28, 7.4, 7.58, 7.82, 7.94], 8.8],
+    ["At the core of our strategy", [8.8, 8.94, 9.08, 9.34, 9.5, 9.64], 10.1],
+    ["are high-traffic locations—", [10.1, 10.46, 11.22], 12.32],
+    ["starting with gas stations.", [12.32, 12.66, 13.02, 13.3], 14.6],
+    ["These are everyday touchpoints—", [15.14, 15.42, 15.6, 16.14], 17.22],
+    ["where Americans fill up week after week.", [17.22, 17.5, 17.94, 18.26, 18.5, 18.86, 19.28], 19.94],
+    ["Where the cost of energy is felt firsthand—", [19.94, 20.22, 20.36, 20.6, 20.8, 21.18, 21.46, 21.74], 22.8],
+    ["in their wallets—", [22.8, 22.96, 23.12], 23.52],
+    ["and in their quality of life.", [23.52, 24.26, 24.46, 24.62, 24.98, 25.24], 25.9],
+    ["And that's exactly where we begin.", [25.9, 26.12, 26.4, 26.84, 27.28, 27.5], 28.6],
+  ],
   "/voices/colin-2611/c22g.mp3": [
     ["Here's a glimpse of George's vision.", [0, 0.38, 0.48, 0.78, 1.22, 1.72], 2.17],
   ],

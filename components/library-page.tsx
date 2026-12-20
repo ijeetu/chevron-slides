@@ -39,6 +39,7 @@ import { ExecutingVisionSlide1212, GlobalIncentivesSlide1212, WeBuildItSlide } f
 import { RevisedCivicConnectivitySlide, RevisedStrategicAllianceSlide, RevisedBlueprintSlide } from "@/components/opening-architecture-slides";
 import { LONG_GAME_VIDEO_URL, RevisedLongGameSlide, RevisedTechnologicalPowerSlide } from "@/components/opening-context-slides";
 import { CivicOsSlide17 } from "@/components/civic-os-slide-17";
+import { PhysicalInfrastructureOpening } from "@/components/physical-infrastructure-opening";
 import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
 import { ColinIntroSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues } from "@/components/script-2611-slides";
 import { namedHashMatchesSlide, pageFromHash, slideIndex, standaloneSlideDestination, viralFusionDeck } from "@/lib/viral-fusion-deck";
@@ -2457,8 +2458,8 @@ function GirlPage() {
   );
 }
 
-// 11.19.26 (Physical Infrastructure): George's gas station footage, opened as soon as Colin finishes
-// "Here's a glimpse of George's vision." Colin continues when it ends (or is closed).
+// Physical Infrastructure: George's gas station footage opens as soon as Colin's opening (c22h) ends on
+// "And that's exactly where we begin." (Slide_18.docx, 12.20.26). Colin continues when it ends (or is closed).
 const GAS_STATION_VIDEO_URL =
   "https://player.vimeo.com/video/1208158930?h=84c1408dc2&badge=0&autopause=0&player_id=gas-station&app_id=58479&autoplay=1&api=1";
 
@@ -2466,7 +2467,7 @@ const GAS_STATION_VIDEO_URL =
 const AUTO_CLOSE_VIDEO_URLS = new Set([GAS_STATION_VIDEO_URL, LONG_GAME_VIDEO_URL, BENEATH_NOISE_POWER_VIDEO_URL]);
 
 function GasStationVideoAutoOpen({ onOpenVideo }: { onOpenVideo: (url: string) => void }) {
-  useVoiceoverEnded("/voices/colin-2611/c22g.mp3", () => onOpenVideo(GAS_STATION_VIDEO_URL));
+  useVoiceoverEnded("/voices/colin-2611/c22h.mp3", () => onOpenVideo(GAS_STATION_VIDEO_URL));
   return null;
 }
 
@@ -3113,7 +3114,7 @@ export function LibraryPage() {
       case "viral-fusion": return <ViralFusionEarthSlide />;
       case "mission-vision": return <MissionVisionSlide />;
       case "civic-os": return <CivicOsSlide17 />;
-      case "physical-infrastructure": return <><RevisedCivicConnectivitySlide /><PhysicalInfrastructureCues /><GasStationVideoAutoOpen onOpenVideo={openVideo} /></>;
+      case "physical-infrastructure": return <><RevisedCivicConnectivitySlide /><PhysicalInfrastructureOpening /><PhysicalInfrastructureCues /><GasStationVideoAutoOpen onOpenVideo={openVideo} /></>;
       case "strategic-alliance": return <><RevisedStrategicAllianceSlide /><StrategicAllianceCues /></>;
       case "blueprint": return <RevisedBlueprintSlide />;
       case "what-if": return <WhatIfSlide onContinue={() => setCurrentPage(slideIndex("podcast-strategy"))} />;
