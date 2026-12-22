@@ -2460,8 +2460,9 @@ function GirlPage() {
 
 // Physical Infrastructure: George's gas station footage opens as soon as Colin's opening (c22h) ends on
 // "And that's exactly where we begin." (Slide_18.docx, 12.20.26). Colin continues when it ends (or is closed).
+// The video opens with the same narration Colin has just spoken (0:00–0:18.8), so it starts at 0:19.
 const GAS_STATION_VIDEO_URL =
-  "https://player.vimeo.com/video/1208158930?h=84c1408dc2&badge=0&autopause=0&player_id=gas-station&app_id=58479&autoplay=1&api=1";
+  "https://player.vimeo.com/video/1208158930?h=84c1408dc2&badge=0&autopause=0&player_id=gas-station&app_id=58479&autoplay=1&api=1#t=19s";
 
 // 11.20.26: the Competition for Power video closes on its own too, so the pie chart and George follow it.
 const AUTO_CLOSE_VIDEO_URLS = new Set([GAS_STATION_VIDEO_URL, LONG_GAME_VIDEO_URL, BENEATH_NOISE_POWER_VIDEO_URL]);
