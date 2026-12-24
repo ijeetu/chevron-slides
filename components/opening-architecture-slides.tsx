@@ -147,32 +147,6 @@ export function RevisedCivicOperatingSystemSlide({ onContinue }: SlideProps) {
   </Frame>;
 }
 
-const infrastructureRows = [
-  { title: "DISTRIBUTION", body: "Connected displays in high-traffic locations.", detail: "RETAIL · TRANSPORTATION · COMMERCIAL SPACES · COMMUNITIES", time: 0 },
-  { title: "COMMERCIAL SUSTAINABILITY", body: "Media, advertising, enterprise services, and partnerships finance the network.", detail: "OPERATE → EXPAND → UPGRADE", time: 5500 },
-  { title: "RESILIENCE", body: "Distributed infrastructure designed for long-term continuity.", detail: "INDEPENDENT OPERATIONS · ACTUAL TECHNICAL DEPENDENCIES", time: 11000 },
-] as const;
-
-export function RevisedCivicConnectivitySlide({ onContinue }: SlideProps) {
-  const sequence = useVisualRehearsal(20000);
-  const titleId = useId();
-  const show = (time: number) => sequence.all || sequence.elapsed >= time;
-  return <Frame sequence={sequence} onContinue={onContinue}>
-    <div className={styles.content} aria-labelledby={titleId}>
-      <Header number="23" eyebrow="PHYSICAL INFRASTRUCTURE" title="Hard-Wired Civic Connectivity" subtitle="Anchoring the Digital Pulse into Physical Assets" titleId={titleId} />
-      <ol className={styles.infrastructureRows} aria-label="Physical network architecture">
-        {infrastructureRows.map((item, index) => <li key={item.title} data-visible={show(item.time)} aria-hidden={!show(item.time)}>
-          <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
-          <div><h2 className="font-display">{item.title}</h2><p>{item.body}</p></div>
-          <p className={styles.rowDetail}>{item.detail}</p>
-        </li>)}
-      </ol>
-      <div className={styles.goal} data-visible={show(16000)} aria-hidden={!show(16000)}><p className={styles.eyebrow}>THE GOAL</p><p>A permanent physical foundation for civic participation—commercially sustainable and built to endure.</p></div>
-      <p className={styles.qualification}>Proposed network. Availability and continuity depend on the infrastructure actually deployed.</p>
-    </div>
-  </Frame>;
-}
-
 export function RevisedStrategicAllianceSlide({ onContinue }: SlideProps) {
   const sequence = useVisualRehearsal(30000);
   const titleId = useId();

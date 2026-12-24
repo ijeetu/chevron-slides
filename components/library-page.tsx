@@ -36,12 +36,12 @@ import { SlideVoiceover } from "@/components/slide-voiceover";
 import { NetworkPowerSlide } from "@/components/opening-landscape-slides";
 import { ArchitectureOfActionSlide } from "@/components/architecture-of-action-slide";
 import { ExecutingVisionSlide1212, GlobalIncentivesSlide1212, WeBuildItSlide } from "@/components/slides-10-12-1212";
-import { RevisedCivicConnectivitySlide, RevisedStrategicAllianceSlide, RevisedBlueprintSlide } from "@/components/opening-architecture-slides";
+import { RevisedStrategicAllianceSlide, RevisedBlueprintSlide } from "@/components/opening-architecture-slides";
 import { LONG_GAME_VIDEO_URL, RevisedLongGameSlide, RevisedTechnologicalPowerSlide } from "@/components/opening-context-slides";
 import { CivicOsSlide17 } from "@/components/civic-os-slide-17";
-import { PhysicalInfrastructureOpening } from "@/components/physical-infrastructure-opening";
-import { useVoiceoverEnded, useVoiceoverPosition } from "@/components/voiceover-cues";
-import { ColinIntroSlide, LongGameCues, OperatingSystemIntroSlide, PhysicalInfrastructureCues, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues } from "@/components/script-2611-slides";
+import { PhysicalInfrastructureFilm } from "@/components/physical-infrastructure-film";
+import { useVoiceoverPosition } from "@/components/voiceover-cues";
+import { ColinIntroSlide, LongGameCues, OperatingSystemIntroSlide, ProblemsWordCues, StrategicAllianceCues, TechnologicalPowerCues } from "@/components/script-2611-slides";
 import { namedHashMatchesSlide, pageFromHash, slideIndex, standaloneSlideDestination, viralFusionDeck } from "@/lib/viral-fusion-deck";
 
 type Deck = {
@@ -2458,19 +2458,8 @@ function GirlPage() {
   );
 }
 
-// Physical Infrastructure: George's gas station footage opens as soon as Colin's opening (c22h) ends on
-// "And that's exactly where we begin." (Slide_18.docx, 12.20.26). Colin continues when it ends (or is closed).
-// The video opens with the same narration Colin has just spoken (0:00–0:18.8), so it starts at 0:19.
-const GAS_STATION_VIDEO_URL =
-  "https://player.vimeo.com/video/1208158930?h=84c1408dc2&badge=0&autopause=0&player_id=gas-station&app_id=58479&autoplay=1&api=1#t=19s";
-
 // 11.20.26: the Competition for Power video closes on its own too, so the pie chart and George follow it.
-const AUTO_CLOSE_VIDEO_URLS = new Set([GAS_STATION_VIDEO_URL, LONG_GAME_VIDEO_URL, BENEATH_NOISE_POWER_VIDEO_URL]);
-
-function GasStationVideoAutoOpen({ onOpenVideo }: { onOpenVideo: (url: string) => void }) {
-  useVoiceoverEnded("/voices/colin-2611/c22h.mp3", () => onOpenVideo(GAS_STATION_VIDEO_URL));
-  return null;
-}
+const AUTO_CLOSE_VIDEO_URLS = new Set([LONG_GAME_VIDEO_URL, BENEATH_NOISE_POWER_VIDEO_URL]);
 
 function MagaPage() {
   return (
@@ -3008,7 +2997,7 @@ export function LibraryPage() {
   };
 
   // Close these videos on their own when they finish, so the voiceover picks up straight away
-  // (the gas station footage before Colin; 11.20.26: the Long Game video before George).
+  // (11.20.26: the Long Game video before George).
   useEffect(() => {
     if (!activeVideoEmbedUrl || !AUTO_CLOSE_VIDEO_URLS.has(activeVideoEmbedUrl)) return;
     const send = (method: string, value?: string) =>
@@ -3115,7 +3104,7 @@ export function LibraryPage() {
       case "viral-fusion": return <ViralFusionEarthSlide />;
       case "mission-vision": return <MissionVisionSlide />;
       case "civic-os": return <CivicOsSlide17 />;
-      case "physical-infrastructure": return <><RevisedCivicConnectivitySlide /><PhysicalInfrastructureOpening /><PhysicalInfrastructureCues /><GasStationVideoAutoOpen onOpenVideo={openVideo} /></>;
+      case "physical-infrastructure": return <PhysicalInfrastructureFilm />;
       case "strategic-alliance": return <><RevisedStrategicAllianceSlide /><StrategicAllianceCues /></>;
       case "blueprint": return <RevisedBlueprintSlide />;
       case "what-if": return <WhatIfSlide onContinue={() => setCurrentPage(slideIndex("podcast-strategy"))} />;
